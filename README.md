@@ -31,27 +31,131 @@ One codebase drives four devices, and you pick the device when you install.
 - **Pimoroni's `scrollphathd` and `unicornhathd`** libraries to drive the LED boards.
 - **YAML files** for the playlists, settings and data sources. There's no database.
 
-## Install it
+## Install it on a Pi
 
-1. Flash Raspberry Pi OS Lite with Raspberry Pi Imager. Set a hostname, a user, Wi-Fi and SSH with
-   public-key authentication. The device guides list the Imager settings.
-2. Copy piz-marquee to the Pi, either a device package from `scripts/build-packages.sh` or a clone
-   of this repository.
-3. Run the installer:
+This takes about 30 minutes, or about an hour on a Pi Zero W, which updates slowly. Fit the display
+or HAT first, with the power off: the device guides below show how.
 
-   ```bash
-   sudo bash install.sh                    # 7" split-flap board (default)
-   sudo bash install.sh --display=td2      # split-flap board on the Touch Display 2
-   sudo bash install.sh --display=scroll   # Scroll Bot
-   sudo bash install.sh --display=unicorn  # Unicorn HAT HD
-   sudo bash install.sh --display=picade   # Picade (run as the RetroPie user)
-   ```
+You need:
 
-   A device package already knows its device, so run `sudo bash install.sh` with no option.
-4. Enter an admin password when the installer asks for one.
-5. Run `sudo reboot`.
+- the Pi and its display or HAT, from the [Devices](#devices) table
+- a microSD card of 16 GB or more, and the Pi's official power supply
+- a computer with [Raspberry Pi Imager](https://www.raspberrypi.com/software/) and an SSH client
 
-Open the admin page at `http://<hostname>.local:8080/admin` and sign in as `admin`.
+### 1. Make an SSH key
+
+On your computer, skip this step if you already have a key in `~/.ssh/id_ed25519.pub`:
+
+```bash
+ssh-keygen -t ed25519 -C "piz-marquee"
+cat ~/.ssh/id_ed25519.pub        # you paste this line into Imager in the next step
+```
+
+### 2. Flash the SD card
+
+1. Open Raspberry Pi Imager and choose the device and OS for your display:
+
+   | Device | Imager device | Imager OS | Suggested hostname |
+   |---|---|---|---|
+   | Split-flap board | Raspberry Pi 4 | Raspberry Pi OS (other) > Raspberry Pi OS Lite (64-bit) | `splitflap` |
+   | Scroll Bot | Raspberry Pi Zero | Raspberry Pi OS (other) > Raspberry Pi OS Lite (32-bit). The Zero W can't run 64-bit | `scrollbot` |
+   | Unicorn HD | Raspberry Pi 3 | Raspberry Pi OS (other) > Raspberry Pi OS Lite (64-bit) | `unicorn` |
+   | Picade | Your Pi | Emulation and game OS > RetroPie | `picade` |
+
+2. Choose your SD card, then go through Imager's customisation settings (OS customisation).
+3. Set the hostname, the username `pi` and a password. You need the password for `sudo`.
+4. Set your Wi-Fi network and country, or skip Wi-Fi if the Pi uses Ethernet. The Zero W only
+   joins 2.4 GHz networks.
+5. Set your time zone and keyboard layout.
+6. On the **Services** tab, turn on SSH with **Allow public-key authentication only**, and paste
+   your public key.
+7. Write the card, put it in the Pi and power it on. The first boot takes 2 to 5 minutes.
+
+For the Picade, RetroPie ignores some of these settings. If SSH doesn't answer, connect a keyboard,
+press F4 to leave EmulationStation, turn on SSH with `sudo raspi-config` (**Interface Options >
+SSH**), then copy your key across with `ssh-copy-id pi@picade.local`.
+
+### 3. Connect and update the Pi
+
+```bash
+ssh pi@splitflap.local                # use your hostname
+sudo apt update && sudo apt full-upgrade -y
+sudo reboot
+```
+
+Wait a minute for the Pi to restart, then connect again. If `.local` names don't work on your
+network, use the Pi's IP address from your router instead. Give the Pi a DHCP reservation on your
+router so its address never changes.
+
+### 4. Download piz-marquee
+
+```bash
+sudo apt install -y git
+git clone https://github.com/seeburginrun/piz-marquee.git ~/pi-marquee
+cd ~/pi-marquee
+```
+
+### 5. Run the installer
+
+Run the line for your device:
+
+```bash
+sudo bash install.sh                    # split-flap board, original 7" display
+sudo bash install.sh --display=td2      # split-flap board, Touch Display 2
+sudo bash install.sh --display=scroll   # Scroll Bot
+sudo bash install.sh --display=unicorn  # Unicorn HAT HD
+sudo bash install.sh --display=picade   # Picade
+```
+
+The installer installs what the device needs, copies piz-marquee to `/opt/pi-marquee`, sets up its
+services, and turns on I2C or SPI for the LED boards. When it asks, type an admin password for the
+admin page twice.
+
+The installer also turns off SSH password logins, but only when your user already has an SSH key.
+These options change what it does:
+
+| Option | What it does |
+|---|---|
+| `--no-password` | Skips the admin password. Set one later with `sudo pi-marquee-passwd` |
+| `--no-ssh-lock` | Leaves the SSH settings alone |
+
+### 6. Reboot and check
+
+```bash
+sudo reboot
+```
+
+About 20 seconds after the Pi starts (longer on a Zero), you see:
+
+| Device | What appears |
+|---|---|
+| Split-flap board | The board, full screen. If it's upside down, set `MARQUEE_ROTATE=180` in `/etc/default/pi-marquee` and run `sudo systemctl restart pi-marquee-kiosk` |
+| Scroll Bot | A dim line on the mouth, then the playlist. `i2cdetect -y 1` should show `74` |
+| Unicorn HD | The clock on the LEDs |
+| Picade | EmulationStation, as before |
+
+If nothing appears, see [Troubleshooting](docs/troubleshooting.md) and the device's logs:
+`journalctl -u pi-marquee-web -b`.
+
+### 7. Open the admin page
+
+1. Open `http://<hostname>.local:8080/admin`, such as `http://splitflap.local:8080/admin`.
+2. Sign in with the user name `admin` and the password you set.
+3. On **Content**, open `sources.yaml` and set your location under `weather`. Fill in the other
+   sections for the services you use: see [Connect your data](#connect-your-data).
+4. Open a playlist, click **Preview**, then **Save** and **Make active**.
+
+### Update piz-marquee
+
+On the admin page, go to **Maintenance** and click **Update piz-marquee**. It runs `git pull` and
+restarts the services.
+
+When a release notes new packages or settings, run the installer again instead. It keeps your
+`config` folder:
+
+```bash
+cd ~/pi-marquee && git pull && sudo bash install.sh --display=<your device>
+```
 
 Each device has its own guide, with the hardware, wiring and page types:
 

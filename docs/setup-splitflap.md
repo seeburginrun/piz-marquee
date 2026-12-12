@@ -104,8 +104,8 @@ sudo apt update && sudo apt full-upgrade -y && sudo reboot
 
 ## 5. Install piz-marquee
 
-Get this folder onto the Pi. Either push it to a GitHub repo and clone it (best, because the
-**Update piz-marquee** button runs `git pull`):
+Get piz-marquee onto the Pi. Clone it from GitHub (best, because the **Update piz-marquee**
+button runs `git pull`):
 
 ```bash
 sudo apt install -y git
