@@ -1,6 +1,6 @@
 """Unicorn HAT HD page types: each playlist entry becomes a list of 16x16 RGB steps.
 
-Items reuse the pi-marquee data sources and show them as colour:
+Items reuse the piz-marquee data sources and show them as colour:
 weather icons, containers as coloured squares, bins in their own colour, etc.
 """
 import datetime as dt

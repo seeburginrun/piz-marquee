@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 462 64" role="img" aria-label="pi-marquee">
-<rect x="-4" y="-4" width="462" height="64" rx="9" fill="#111317"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 508 64" role="img" aria-label="piz-marquee">
+<rect x="-4" y="-4" width="508" height="64" rx="9" fill="#111317"/>
 <g transform="translate(0,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
@@ -19,7 +19,7 @@
 <g transform="translate(92,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
-  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">-</text>
+  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">Z</text>
   <rect y="27.0" width="40" height="2" fill="#0d0f12"/>
   <rect x="-1" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
   <rect x="38" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
@@ -27,7 +27,7 @@
 <g transform="translate(138,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
-  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">M</text>
+  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">-</text>
   <rect y="27.0" width="40" height="2" fill="#0d0f12"/>
   <rect x="-1" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
   <rect x="38" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
@@ -35,7 +35,7 @@
 <g transform="translate(184,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
-  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">A</text>
+  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">M</text>
   <rect y="27.0" width="40" height="2" fill="#0d0f12"/>
   <rect x="-1" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
   <rect x="38" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
@@ -43,7 +43,7 @@
 <g transform="translate(230,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
-  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">R</text>
+  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">A</text>
   <rect y="27.0" width="40" height="2" fill="#0d0f12"/>
   <rect x="-1" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
   <rect x="38" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
@@ -51,7 +51,7 @@
 <g transform="translate(276,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
-  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">Q</text>
+  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">R</text>
   <rect y="27.0" width="40" height="2" fill="#0d0f12"/>
   <rect x="-1" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
   <rect x="38" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
@@ -59,7 +59,7 @@
 <g transform="translate(322,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
-  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">U</text>
+  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">Q</text>
   <rect y="27.0" width="40" height="2" fill="#0d0f12"/>
   <rect x="-1" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
   <rect x="38" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
@@ -67,12 +67,20 @@
 <g transform="translate(368,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
-  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">E</text>
+  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">U</text>
   <rect y="27.0" width="40" height="2" fill="#0d0f12"/>
   <rect x="-1" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
   <rect x="38" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
 </g>
 <g transform="translate(414,0)">
+  <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
+  <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
+  <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">E</text>
+  <rect y="27.0" width="40" height="2" fill="#0d0f12"/>
+  <rect x="-1" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
+  <rect x="38" y="25.0" width="3" height="6" rx="1" fill="#0d0f12"/>
+</g>
+<g transform="translate(460,0)">
   <rect width="40" height="27.0" rx="5" fill="#2b2f36"/>
   <rect y="29.0" width="40" height="27.0" rx="5" fill="#1f2228"/>
   <text x="20.0" y="40.0" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">E</text>

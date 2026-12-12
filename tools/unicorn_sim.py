@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unicorn HAT HD simulator: the 16x16 RGB HAT in your terminal.
 
-Shows what the pi-marquee Unicorn mode puts on the HAT, using the same visuals
+Shows what the piz-marquee Unicorn mode puts on the HAT, using the same visuals
 code as the Pi.
 
 Plain Python 3, no packages needed. Works in Windows Terminal, macOS and Linux.
@@ -32,7 +32,7 @@ H = 7
 W = 17
 
 
-# ── fonts (from the pi-marquee visuals module) ────────────
+# ── fonts (from the piz-marquee visuals module) ────────────
 
 def _font(d):
     return {k: v.split() for k, v in d.items()}
@@ -281,7 +281,7 @@ def _load_icons():
 ICONS = _load_icons()
 
 
-# ── visuals (from the pi-marquee unicorn_visuals module) ──
+# ── visuals (from the piz-marquee unicorn_visuals module) ──
 
 N = 16
 FPS = 20

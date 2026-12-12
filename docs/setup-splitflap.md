@@ -65,7 +65,7 @@ On your Mac or PC:
 
 1. If you don't have an SSH key, create one:
    ```bash
-   ssh-keygen -t ed25519 -C "pi-marquee"
+   ssh-keygen -t ed25519 -C "piz-marquee"
    cat ~/.ssh/id_ed25519.pub        # copy this line
    ```
    (A YubiKey-backed `ed25519-sk` key works too, if you want a hardware key.)
@@ -102,14 +102,14 @@ so the admin URL never changes.
 sudo apt update && sudo apt full-upgrade -y && sudo reboot
 ```
 
-## 5. Install pi-marquee
+## 5. Install piz-marquee
 
 Get this folder onto the Pi. Either push it to a GitHub repo and clone it (best, because the
-**Update pi-marquee** button runs `git pull`):
+**Update piz-marquee** button runs `git pull`):
 
 ```bash
 sudo apt install -y git
-git clone https://github.com/seeburginrun/pi-marquee.git ~/pi-marquee
+git clone https://github.com/seeburginrun/piz-marquee.git ~/pi-marquee
 ```
 
 or copy it from your computer:

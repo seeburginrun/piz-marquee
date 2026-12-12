@@ -1,4 +1,4 @@
-/* pi-marquee admin pages: shared components. Reads tokens.css only; pages add layout on top.
+/* piz-marquee admin pages: shared components. Reads tokens.css only; pages add layout on top.
    Button: base (secondary; .ghost is the same look), .primary, .danger (+ .armed), .icon, .sm;
    states: hover, active, focus-visible, disabled, loading (aria-busy). */
 [hidden] { display: none !important; }

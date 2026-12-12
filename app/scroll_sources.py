@@ -1,6 +1,6 @@
 """Scroll Bot page types: each playlist entry becomes a list of visual steps.
 
-Data comes from the same places as the pi-marquee (sources.py); only the output
+Data comes from the same places as the piz-marquee (sources.py); only the output
 differs. A step is a small dict the driver and the admin preview both play, e.g.
 {"v": "icon", "icon": "rain", "text": "12°", "secs": 3} or {"v": "scroll", "text": "HELLO"}.
 An entry with nothing to say returns [] and is skipped.

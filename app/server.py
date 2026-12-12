@@ -1,4 +1,4 @@
-"""pi-marquee web service: serves the kiosk board, the admin panel and the JSON API."""
+"""piz-marquee web service: serves the kiosk board, the admin panel and the JSON API."""
 import copy
 import datetime as dt
 import functools
@@ -103,7 +103,7 @@ def load_settings():
 
 
 def save_settings(s):
-    header = ("# pi-marquee settings. The admin page rewrites this file when you use\n"
+    header = ("# piz-marquee settings. The admin page rewrites this file when you use\n"
               "# its quick controls, so comments here are not preserved.\n")
     write_text_atomic(CONFIG / "settings.yaml", header + yaml.safe_dump(s, sort_keys=False))
 
@@ -405,7 +405,7 @@ def need_auth(local_ok=False, scope=None):
         def inner(*a, **kw):
             if (local_ok and is_local()) or (scope and scope in token_scopes()) or authorised():
                 return fn(*a, **kw)
-            return Response("Login required", 401, {"WWW-Authenticate": 'Basic realm="pi-marquee"'})
+            return Response("Login required", 401, {"WWW-Authenticate": 'Basic realm="piz-marquee"'})
         return inner
     return deco
 
@@ -811,7 +811,7 @@ def main():
         threading.Thread(target=BOARD.loop, daemon=True).start()
     from waitress import serve
     port = int(os.environ.get("MARQUEE_PORT", "8080"))
-    log.info("pi-marquee %s (%s) on port %s, config in %s", VERSION, DEVICE, port, CONFIG)
+    log.info("piz-marquee %s (%s) on port %s, config in %s", VERSION, DEVICE, port, CONFIG)
     # ROM uploads (disc images) can be several GB; other devices keep waitress's 1 GB cap
     body = 8 * 1024**3 if DEVICE == "picade" else 1024**3
     serve(app, host="0.0.0.0", port=port, threads=8, max_request_body_size=body)

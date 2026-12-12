@@ -74,7 +74,7 @@ def _need_admin():
     if need and _scopes is not None and need in _scopes():
         return None
     if _admin is None or not _admin():
-        return Response("Login required", 401, {"WWW-Authenticate": 'Basic realm="pi-marquee"'})
+        return Response("Login required", 401, {"WWW-Authenticate": 'Basic realm="piz-marquee"'})
     return None
 
 

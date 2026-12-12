@@ -1,4 +1,4 @@
-/* pi-marquee admin pages: shared design tokens (split-flap board, Scroll Bot, Unicorn HAT HD).
+/* piz-marquee admin pages: shared design tokens (split-flap board, Scroll Bot, Unicorn HAT HD).
    Themes: classic dark (default), light, and Retro neon, picked with data-theme on <html>
    (theme.js); with none chosen, light follows the device. Each device page sets
    its own accent with data-device on <html> (see device-admin.css). This file is the style guide. */

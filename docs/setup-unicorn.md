@@ -1,6 +1,6 @@
 # Unicorn HAT HD setup
 
-pi-marquee also drives a Pimoroni **Unicorn HAT HD** (16×16 RGB LEDs) on a Raspberry Pi 3.
+piz-marquee also drives a Pimoroni **Unicorn HAT HD** (16×16 RGB LEDs) on a Raspberry Pi 3.
 It shows a clock, status colours (weather, containers, Unraid, Plex, bins, countdowns) and lighting
 effects, and scrolls messages sent from the admin page, Home Assistant or other apps.
 

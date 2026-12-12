@@ -1,4 +1,4 @@
-/* pi-marquee kiosk driver.
+/* piz-marquee kiosk driver.
  * Polls /api/board and plays the resolved pages on a SolariBoard in order.
  * Uses the library's internal _layoutQuote/_displayQuote so we control page
  * order, per-page hold times and interruptions (vendor file is pinned). */
@@ -23,7 +23,7 @@
 
   function idlePage() {
     var host = (data && data.host) ? data.host : location.host;
-    return { lines: ['^PI-MARQUEE', '', '^NO PAGES YET', '', '^' + host + ':8080'], hold: 30 };
+    return { lines: ['^PIZ-MARQUEE', '', '^NO PAGES YET', '', '^' + host + ':8080'], hold: 30 };
   }
 
   function size(cols, rows) {

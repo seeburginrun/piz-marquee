@@ -7,7 +7,7 @@ How it works:
   1. Tries the hostname first (e.g. splitflap.local) in case mDNS just works.
   2. Pings every address on your subnet so devices appear in the ARP table.
   3. Reads the ARP table and picks out Raspberry Pi MAC address prefixes.
-  4. Checks SSH (22) and pi-marquee (8080) on each Pi it finds.
+  4. Checks SSH (22) and piz-marquee (8080) on each Pi it finds.
 
 Usage:
   python find_pi.py                      # scan your own /24 subnet
@@ -121,10 +121,10 @@ def main():
         print("(The scan can't see the machine it runs on, or devices on another VLAN.)")
         return
 
-    # 4. Report, with SSH and pi-marquee checks
+    # 4. Report, with SSH and piz-marquee checks
     pis.sort(key=lambda p: ipaddress.ip_address(p[0]))
     print(f"\nFound {len(pis)} Raspberry Pi(s):\n")
-    print(f"{'IP address':<16} {'MAC address':<18} {'SSH':<4} {'pi-marquee':<10} Hostname")
+    print(f"{'IP address':<16} {'MAC address':<18} {'SSH':<4} {'piz-marquee':<10} Hostname")
     for ip, mac in pis:
         ssh = "yes" if port_open(ip, 22) else "-"
         fb = "yes" if port_open(ip, 8080) else "-"

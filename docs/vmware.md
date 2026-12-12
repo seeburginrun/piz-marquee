@@ -1,6 +1,6 @@
-# pi-marquee in a VMware Workstation VM
+# piz-marquee in a VMware Workstation VM
 
-Use a VM to try pi-marquee, build playlists and test your Home Assistant, Unraid and Tautulli
+Use a VM to try piz-marquee, build playlists and test your Home Assistant, Unraid and Tautulli
 connections before (or alongside) the Pi.
 
 Raspberry Pi OS Lite is built for ARM and won't boot in VMware Workstation on a normal PC, so the VM
@@ -62,7 +62,7 @@ sudo apt install -y open-vm-tools
 From your PC (PowerShell, macOS or Linux terminal):
 
 ```bash
-ssh-keygen -t ed25519 -C "pi-marquee"        # skip if you already have a key
+ssh-keygen -t ed25519 -C "piz-marquee"        # skip if you already have a key
 ssh-copy-id youruser@<vm-ip>
 ```
 
@@ -81,7 +81,7 @@ ssh youruser@<vm-ip>
 The installer turns off password logins once it sees your key in `authorized_keys`. Do this step
 first or it will leave passwords on.
 
-## 4. Copy pi-marquee and install
+## 4. Copy piz-marquee and install
 
 From your PC:
 

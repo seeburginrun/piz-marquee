@@ -1,17 +1,17 @@
-# pi-marquee
+# piz-marquee
 
 > [!NOTE]
-> pi-marquee is a hobby project, built with the help of AI (Claude, by Anthropic). Don't use it in
+> piz-marquee is a hobby project, built with the help of AI (Claude, by Anthropic). Don't use it in
 > production.
 
-pi-marquee runs small home displays on Raspberry Pis. Each Pi gets a web admin page where you pick
+piz-marquee runs small home displays on Raspberry Pis. Each Pi gets a web admin page where you pick
 what it shows, send it a message and look after it: logs, restarts, updates, reboot and shutdown.
 One codebase drives four devices, and you pick the device when you install.
 
 ![The split-flap board showing the weather](docs/board.png)
 
 > [!CAUTION]
-> Use pi-marquee on your own home network only. The admin page uses a password over plain HTTP, so
+> Use piz-marquee on your own home network only. The admin page uses a password over plain HTTP, so
 > don't forward its port or put it on the internet. See [Security](#security).
 
 ## Devices
@@ -35,7 +35,7 @@ One codebase drives four devices, and you pick the device when you install.
 
 1. Flash Raspberry Pi OS Lite with Raspberry Pi Imager. Set a hostname, a user, Wi-Fi and SSH with
    public-key authentication. The device guides list the Imager settings.
-2. Copy pi-marquee to the Pi, either a device package from `scripts/build-packages.sh` or a clone
+2. Copy piz-marquee to the Pi, either a device package from `scripts/build-packages.sh` or a clone
    of this repository.
 3. Run the installer:
 
@@ -157,16 +157,16 @@ it, so make the Home Assistant token on a user who isn't an administrator.
 
 ## Licence
 
-pi-marquee is free software under the [GNU Affero General Public License 3.0](LICENSE) or any
+piz-marquee is free software under the [GNU Affero General Public License 3.0](LICENSE) or any
 later version. You can use, change and share it, including your changes, as long as you share
 them under the same licence. That includes running a changed copy for other people over a
 network: they must be able to get its source code.
 
 As an additional term under section 7(b), keep this credit in any copy or changed version, in the
-README and on the admin page: "Based on pi-marquee by seeburginrun
-(https://github.com/seeburginrun/pi-marquee)".
+README and on the admin page: "Based on piz-marquee by seeburginrun
+(https://github.com/seeburginrun/piz-marquee)".
 
-The licence doesn't cover the name pi-marquee or its logo. If you publish a changed version, give
+The licence doesn't cover the name piz-marquee or its logo. If you publish a changed version, give
 it your own name, so nobody mistakes it for this one.
 
 ## Credits

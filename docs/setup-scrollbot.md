@@ -1,6 +1,6 @@
 # Scroll Bot setup
 
-pi-marquee also drives a Pimoroni **Scroll Bot**: a Pi Zero W with a Scroll pHAT HD
+piz-marquee also drives a Pimoroni **Scroll Bot**: a Pi Zero W with a Scroll pHAT HD
 (17×7 LEDs) inside the coral acrylic robot. The LED panel is the bot's mouth, so instead of a
 split-flap board it shows a clock, mouths (teeth, smile, frown, tongue, surprised, yawn), a
 talking waveform, weather icons, rain, a 17-hour temperature graph, a heartbeat for Unraid, an

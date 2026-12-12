@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scroll Bot simulator: the 17x7 LED mouth of a Pimoroni Scroll Bot, in your terminal.
 
-A proof of concept for running pi-marquee content on a Scroll Bot (Pi Zero W +
+A proof of concept for running piz-marquee content on a Scroll Bot (Pi Zero W +
 Scroll pHAT HD). The LED panel is the robot's mouth, so the visuals are mouths,
 waveforms, icons and graphs, with text scrolling only where words are needed.
 Each LED has its own brightness (like the real hardware), and the default colour
@@ -14,7 +14,7 @@ Plain Python 3, no packages needed. Works in Windows Terminal, macOS and Linux.
   python scrollbot_sim.py --show wave        # loop one visual
   python scrollbot_sim.py --text "HELLO"     # talk, then scroll your text
   python scrollbot_sim.py --url http://192.168.1.50:8080 --password secret
-                                             # live pages from a pi-marquee
+                                             # live pages from a piz-marquee
   python scrollbot_sim.py --tint white       # bare pHAT colours instead of the bot
   python scrollbot_sim.py --gif out.gif      # save the demo as a GIF (needs Pillow)
 
@@ -372,7 +372,7 @@ VISUALS = {
 
 
 def demo():
-    """How a Scroll Bot playlist could map pi-marquee content to visuals."""
+    """How a Scroll Bot playlist could map piz-marquee content to visuals."""
     yield from v_clock(4)
     yield from v_smile()
     yield from v_static(icon_with_text("rain", "12°"), 3)       # weather now
@@ -396,7 +396,7 @@ def demo():
     yield from v_teeth()
 
 
-# ── live pi-marquee pages ─────────────────────────────────
+# ── live piz-marquee pages ─────────────────────────────────
 
 def flatten_page(lines):
     parts = [re.sub(r"\s+", " ", l.lstrip("@")).strip() for l in lines]
@@ -417,7 +417,7 @@ def live_pages(url, user, password):
                 data = json.load(r)
         except Exception:
             yield from v_frown()
-            yield from v_scroll("CANNOT REACH PI-MARQUEE")
+            yield from v_scroll("CANNOT REACH PIZ-MARQUEE")
             continue
         yield from v_clock(4)
         msg = data.get("message")
@@ -512,7 +512,7 @@ def main():
     ap.add_argument("--show", choices=sorted(VISUALS), help="loop one visual")
     ap.add_argument("--list", action="store_true", help="list the visuals")
     ap.add_argument("--text", help="talk, then scroll this text")
-    ap.add_argument("--url", help="pi-marquee address for live pages, e.g. http://192.168.1.50:8080")
+    ap.add_argument("--url", help="piz-marquee address for live pages, e.g. http://192.168.1.50:8080")
     ap.add_argument("--user", default="admin")
     ap.add_argument("--password")
     ap.add_argument("--tint", choices=sorted(TINTS), default="bot")

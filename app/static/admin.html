@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pi-marquee Admin</title>
+<title>piz-marquee Admin</title>
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/tokens.css">
 <link rel="stylesheet" href="/static/components.css">
@@ -11,7 +11,7 @@
 </head>
 <body>
 <header>
-  <img src="/logo.svg" alt="pi-marquee" class="logo">
+  <img src="/logo.svg" alt="piz-marquee" class="logo">
   <div class="host"><span id="hostname">…</span> <span id="hostip" class="muted"></span></div>
   <span id="health" class="pill">…</span>
 </header>
@@ -140,7 +140,7 @@
       <div class="actions">
         <button data-act="restart-kiosk" class="ghost">Restart kiosk browser</button>
         <button data-act="restart-web" class="ghost">Restart web service</button>
-        <button data-act="update-app" class="ghost" data-confirm="Pull the latest pi-marquee code from git and restart?">Update pi-marquee (git pull)</button>
+        <button data-act="update-app" class="ghost" data-confirm="Pull the latest piz-marquee code from git and restart?">Update piz-marquee (git pull)</button>
         <button data-act="update-os" class="ghost" data-confirm="Run apt full-upgrade in the background? Check the update log afterwards.">Update OS packages</button>
         <a class="btn ghost" href="/api/backup">Download config backup</a>
         <button data-act="reboot" class="danger" data-confirm="Reboot the Pi now?">Reboot</button>
@@ -161,7 +161,7 @@
   </div>
 </section>
 </main>
-<footer class="credit">Split-flap board · <a href="https://github.com/seeburginrun/pi-marquee">Based on pi-marquee by seeburginrun</a> (source code, AGPL-3.0)</footer>
+<footer class="credit">Split-flap board · <a href="https://github.com/seeburginrun/piz-marquee">Based on piz-marquee by seeburginrun</a> (source code, AGPL-3.0)</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/static/admin.js"></script>
 </body>

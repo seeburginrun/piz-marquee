@@ -63,7 +63,7 @@ class Context:
         if hit and hit[0] > time.time():
             return hit[1]
         body = None
-        hdrs = {"User-Agent": "pi-marquee/1.0", "Accept": "application/json"}
+        hdrs = {"User-Agent": "piz-marquee/1.0", "Accept": "application/json"}
         hdrs.update(headers or {})
         if data is not None:
             body = json.dumps(data).encode()
