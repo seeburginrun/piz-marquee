@@ -1,0 +1,18 @@
+[Unit]
+Description=pi-marquee Scroll Bot mouth (Scroll pHAT HD)
+After=pi-marquee-web.service
+Wants=pi-marquee-web.service
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+SupplementaryGroups=i2c
+EnvironmentFile=-/etc/default/pi-marquee
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/pi-marquee/venv/bin/python /opt/pi-marquee/bin/scrollbot.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

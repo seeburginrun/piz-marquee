@@ -1,0 +1,19 @@
+# CUSTOM - your own words: quotes, notices, a welcome board for guests.
+# @ lines are right-aligned in the accent colour (good for an author).
+
+pages:
+  - type: text
+    lines: ["STAY HUNGRY.", "STAY FOOLISH.", "", "@STEWART BRAND"]
+
+  - type: text
+    lines: ["THE BEST WAY OUT", "IS ALWAYS", "THROUGH.", "", "@ROBERT FROST"]
+
+  - type: text                  # wrap: long text is split onto lines for you
+    header: "^NOTICE"
+    wrap: "WIFI IS GUESTNET. ASK FOR THE PASSWORD."
+
+  - type: text
+    when: {days: [fri], hours: "16:00-23:59"}
+    lines: ["^IT'S FRIDAY!", "", "^WEEKEND MODE", "^ENGAGED"]
+
+  - type: clock

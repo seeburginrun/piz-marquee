@@ -1,0 +1,9 @@
+config/
+app/static/vendor/solari.js
+*.bak
+*.tmp
+__pycache__/
+system/cursors/
+venv/
+dist/
+.pytest_cache/

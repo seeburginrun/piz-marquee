@@ -1,0 +1,23 @@
+# STATUS - the homelab and house in colour.
+pages:
+  - type: clock
+    secs: 6
+
+  - type: weather            # animated icon, temperature in its own colour, rain chance in blue
+
+  - type: docker             # a square per container: green running, flashing red stopped
+    secs: 4
+
+  - type: unraid             # beating heart while the array is started
+
+  - type: plex               # equaliser + what's playing (skipped when idle)
+
+  - type: bins               # the bin itself, in its colour, the day before and on the day
+    within_days: 1
+
+  - type: countdown
+    within_days: 30
+
+  - type: homeassistant      # text and colour from HA templates
+    lines: ["INSIDE {{ states('sensor.nest_thermostat_current_temperature') | float(0) | round(1) }}°"]
+    color: "{{ 'blue' if states('sensor.nest_thermostat_current_temperature') | float(20) < 17 else 'orange' }}"

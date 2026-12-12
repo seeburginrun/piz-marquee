@@ -1,0 +1,12 @@
+# Unicorn HAT HD settings. The admin page rewrites this file when you use
+# its controls, so comments here are not preserved.
+playlist: mixed             # mixed (default), status or ambient
+display:
+  rotate: 0                 # 0, 90, 180 or 270
+  scroll_speed: 18
+  message_repeat_minutes: 3
+screen:
+  brightness: 40            # percent; the HAT HD is very bright
+  off_at: null              # e.g. "23:00"; it fades out
+  on_at: null
+refresh_seconds: 30

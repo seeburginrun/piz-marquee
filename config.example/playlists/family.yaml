@@ -1,0 +1,53 @@
+# FAMILY - countdowns, birthdays, routines and who's home.
+
+pages:
+  - type: clock
+
+  - type: countdown             # uses family.countdowns from sources.yaml
+    header: "^DAYS UNTIL"
+
+  - type: countdown             # or list events right here
+    header: "^SCHOOL"
+    events:
+      - {name: HALF TERM, date: "2027-02-15"}
+      - {name: EASTER HOLS, date: "2027-03-29"}
+
+  - type: birthdays
+    within_days: 60
+
+  - type: bins
+
+  - type: weekday
+    header: "^TODAY"
+    days:
+      mon: ["SWIMMING|5PM", "PE KIT!"]
+      tue: ["SPELLING TEST"]
+      wed: ["FOOTBALL|6PM"]
+      thu: ["LIBRARY BOOKS"]
+      fri: ["PIZZA NIGHT!"]
+      sat: ["PARKRUN|9AM"]
+      sun: ["ROAST DINNER"]
+
+  - type: weekday               # evening heads-up for tomorrow
+    day: tomorrow
+    header: "^TOMORROW"
+    when: {hours: "18:00-21:30"}
+    days:
+      mon: ["PE KIT", "SWIM BAG"]
+      wed: ["FOOTBALL BOOTS"]
+
+  - type: homeassistant         # who's home, from person.* entities
+    drop_blank: true
+    template: |
+      ^WHO'S HOME
+      {% for p in states.person %}
+      {{ p.name }}|{{ 'HOME' if p.state == 'home' else ('AWAY' if p.state == 'not_home' else p.state) }}
+      {% endfor %}
+
+  - type: text                  # a rotating chore reminder by weekday
+    when: {days: [sat]}
+    lines: ["^SATURDAY JOBS", "", "TIDY BEDROOMS", "WATER PLANTS", "FEED THE FISH"]
+
+  - type: text
+    wrap: "BE KIND, WORK HARD, AND HAVE FUN."
+    header: "^FAMILY RULES"

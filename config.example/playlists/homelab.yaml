@@ -1,0 +1,28 @@
+# HOMELAB - Unraid, containers and Plex. Good for an office or rack shelf.
+
+pages:
+  - type: clock
+    lines: ["^HOMELAB", "", "^{time}", "^{wd} {day} {mon}"]
+
+  - type: unraid                # array state, capacity, uptime, dockers up/total
+    title: UNRAID
+    hold: 12
+
+  - type: docker                # anything stopped? (shows "ALL N RUNNING" when fine)
+    mode: problems
+
+  - type: docker                # the services you care about, UP/DOWN each
+    mode: all
+    header: "^KEY SERVICES"
+    only: [plex, tautulli, sonarr, radarr, authentik-server, swag, vaultwarden, adguardhome, audiobookshelf, kavita]
+    hold: 10
+
+  - type: plex
+    skip_if_idle: false         # show "NOTHING PLAYING" too
+
+  - type: homeassistant         # anything from HA, e.g. server power or network
+    skip_if_empty: true
+    lines:
+      - "^NETWORK"
+      - "{{ 'WAN|UP' if is_state('binary_sensor.udr7_wan_status', 'on') else 'WAN|CHECK' }}"
+      - "CLIENTS|{{ states('sensor.udr7_clients') }}"

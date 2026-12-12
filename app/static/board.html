@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi-marquee</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sf-body-bg, #111); }
+  body { display: flex; align-items: center; justify-content: center; user-select: none; }
+  body.kiosk { cursor: none; }
+  #board.split-flap-board { margin: 0; padding: var(--pad); gap: var(--gap); border-radius: var(--radius); }
+  #board .split-flap-row { gap: var(--gap); }
+  #board .split-flap-cell { width: var(--cw); height: var(--ch); perspective: calc(var(--ch) * 5); }
+  #board .flap-display {
+    font-size: var(--fs);
+    font-family: "DejaVu Sans Mono", "Roboto Mono", "Fira Mono", "Courier New", monospace;
+  }
+  #board .flap-flip.flipping { animation-duration: var(--flip); }
+  #offline {
+    position: fixed; right: 8px; bottom: 6px; width: 8px; height: 8px; border-radius: 50%;
+    background: #d9534f; opacity: 0; transition: opacity .4s;
+  }
+  #offline.show { opacity: .8; }
+</style>
+</head>
+<body>
+<div id="board"></div>
+<div id="offline" title="Cannot reach the pi-marquee service"></div>
+<script src="/static/vendor/solari.js"></script>
+<script src="/static/board.js"></script>
+</body>
+</html>

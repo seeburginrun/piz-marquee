@@ -1,0 +1,18 @@
+# pi-marquee settings. The admin page rewrites this file when you use
+# its quick controls, so comments here are not preserved.
+playlist: home            # file name in playlists/ without .yaml
+display:
+  cols: 16                # 16x6 fits the 800x480 official 7" screen well
+  rows: 6
+  theme: classic          # classic mint ocean purple amber rose fog sage lavender
+  speed: quick            # realistic (every letter) | quick | snappy
+  flip_ms: 150
+  char_delay: 25          # cascade delay between cells (ms)
+  hold_seconds: 8         # default time each page stays up
+  sound: false            # true needs a speaker on the 3.5mm jack or HDMI
+  show_errors: false      # true shows an "UNAVAILABLE" page when a source fails
+screen:
+  brightness: 80          # percent
+  off_at: "23:00"         # leave both empty (null) to keep the screen on
+  on_at: "06:30"
+refresh_seconds: 15       # how often sources are re-resolved

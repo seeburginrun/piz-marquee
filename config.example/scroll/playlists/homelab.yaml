@@ -1,0 +1,20 @@
+# HOMELAB - an office Scroll Bot that watches Unraid.
+
+pages:
+  - type: clock
+
+  - type: unraid             # heartbeat while the array is started; frown + reason if not
+    detail: true
+
+  - type: docker             # frown and name stopped containers; silent when all are up
+    ignore: [some-test-container]
+
+  - type: docker             # or a smile when everything is fine
+    only: [plex, swag, authentik-server, vaultwarden, adguardhome]
+    quiet_when_ok: false
+
+  - type: plex               # equaliser + what's playing
+
+  - type: animation
+    name: plasma
+    when: {hours: "09:00-17:30"}

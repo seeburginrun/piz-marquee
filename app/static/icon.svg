@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" rx="12" fill="#111317"/>
+<g transform="translate(12,4)">
+  <rect width="40" height="27" rx="5" fill="#2b2f36"/>
+  <rect y="29" width="40" height="27" rx="5" fill="#1f2228"/>
+  <text x="20" y="40" text-anchor="middle" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="#f5c542">F</text>
+  <rect y="27" width="40" height="2" fill="#0d0f12"/>
+</g>
+</svg>

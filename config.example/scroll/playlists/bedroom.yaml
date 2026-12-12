@@ -1,0 +1,37 @@
+# BEDROOM - a calm Scroll Bot by the bed.
+# Items with nothing to say are skipped (no rain, no bins tomorrow, all containers up).
+#
+# Any item:  when: {days: [mon, tue], hours: "06:45-08:30"}   label: "Wake up"
+
+pages:
+  - type: clock
+    secs: 5
+
+  - type: weather            # icon + temperature, rain drops if 50%+, 17-hour graph
+    show: now
+
+  - type: weather            # tomorrow's weather in the evening
+    show: tomorrow
+    graph: false
+    when: {hours: "19:00-22:30"}
+
+  - type: bins               # bin icon + day, the night before and on the day
+    within_days: 1
+
+  - type: weekday            # what's on today
+    days:
+      mon: "SWIMMING 5PM"
+      wed: "FOOTBALL 6PM"
+      fri: "PIZZA NIGHT!"
+
+  - type: countdown          # e.g. "9D" then "TO HALLOWEEN"
+    within_days: 60
+
+  - type: birthdays
+    within_days: 7
+
+  - type: text
+    label: Good morning
+    talk: true
+    text: "GOOD MORNING!"
+    when: {hours: "06:45-08:00"}

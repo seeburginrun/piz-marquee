@@ -1,0 +1,2 @@
+# Picade: the page keeps its own state in picade.yaml (volume, mute); nothing to set here.
+refresh_seconds: 15

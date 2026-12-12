@@ -1,0 +1,18 @@
+# pi-marquee environment (read by both services)
+MARQUEE_PORT=8080
+MARQUEE_CONFIG=/opt/pi-marquee/config
+# Screen rotation for the kiosk: 0, 90, 180 or 270 (use 180 if the panel is upside down)
+MARQUEE_ROTATE=0
+MARQUEE_URL=http://127.0.0.1:8080/board
+
+# Optional: force a screen mode for the kiosk, e.g. 800x480 in a VM to match the 7" screen
+#MARQUEE_MODE=800x480
+# Optional: extra Chromium flags, e.g. --disable-gpu if the VM has no 3D acceleration
+#MARQUEE_CHROMIUM_FLAGS=
+# VM only: if Cage shows a black screen or no cursor, uncomment these
+#WLR_RENDERER=pixman
+#WLR_NO_HARDWARE_CURSORS=1
+
+# Picade only: Pi backups address, so updates make a lite backup first (blank = no backup step)
+#PICADE_PIBACKUP_URL=http://192.168.1.10:8750
+#PICADE_PIBACKUP_NAME=picade

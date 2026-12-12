@@ -1,0 +1,13 @@
+# Scroll Bot settings. The admin page rewrites this file when you use
+# its controls, so comments here are not preserved.
+playlist: bedroom
+display:
+  scroll_speed: 20          # columns per second
+  fun_every: 3              # a teeth/smile/tongue break after every N items (0 = off)
+  rotate: 0                 # 180 if text reads upside down on your bot
+  message_repeat_minutes: 3 # how often a quick message repeats until it expires
+screen:
+  brightness: 50            # percent; the LEDs are bright behind the acrylic
+  off_at: "22:30"           # it yawns and goes dark; leave both empty to stay on
+  on_at: "06:45"
+refresh_seconds: 30

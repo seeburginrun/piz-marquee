@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" data-device="scrollbot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll Bot Admin</title>
+<link rel="icon" href="/static/scrollbot-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/components.css">
+<link rel="stylesheet" href="/static/device-admin.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="/static/scrollbot-icon.svg" alt="" width="38" height="38">
+      <b>Scroll Bot</b>
+    </div>
+    <span class="host" id="host">…</span>
+    <div class="pills">
+      <span class="pill" id="botState">Connecting…</span>
+    </div>
+  </header>
+
+  <div class="banner" id="pwwarn" hidden>No admin password is set, so anyone on your network can use this page. On the bot run <code>sudo pi-marquee-passwd</code>.</div>
+
+  <div class="grid-top">
+    <section class="card" aria-labelledby="h-live">
+      <h2 id="h-live">Live</h2>
+      <div class="stage"><svg id="bot" viewBox="0 0 600 450" role="img" aria-label="Scroll Bot showing the current visual on its LED mouth">
+          <!-- legs (behind) -->
+          <g fill="none" stroke="var(--leg)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M205 360 L160 392 L160 432"/>
+            <path d="M395 360 L440 392 L440 432"/>
+          </g>
+          <!-- antenna -->
+          <circle cx="300" cy="36" r="22" fill="var(--leg)"/>
+          <rect x="288" y="52" width="24" height="34" rx="4" fill="var(--coral-edge)"/>
+          <path d="M262 98 L272 78 H328 L338 98 Z" fill="var(--coral)"/>
+          <!-- ears, with a darker edge for acrylic thickness -->
+          <path d="M108 150 H72 a12 12 0 0 0 -12 12 V188 H48 V300 H60 V320 a12 12 0 0 0 12 12 H108 Z" fill="var(--coral-dark)" transform="translate(5 7)"/>
+          <path d="M108 150 H72 a12 12 0 0 0 -12 12 V188 H48 V300 H60 V320 a12 12 0 0 0 12 12 H108 Z" fill="var(--coral)"/>
+          <path d="M492 150 H528 a12 12 0 0 1 12 12 V188 H552 V300 H540 V320 a12 12 0 0 1 -12 12 H492 Z" fill="var(--coral-dark)" transform="translate(5 7)"/>
+          <path d="M492 150 H528 a12 12 0 0 1 12 12 V188 H552 V300 H540 V320 a12 12 0 0 1 -12 12 H492 Z" fill="var(--coral)"/>
+          <!-- head -->
+          <rect x="100" y="96" width="400" height="300" rx="24" fill="var(--coral-dark)" transform="translate(6 9)"/>
+          <rect x="100" y="96" width="400" height="300" rx="24" fill="var(--coral)"/>
+          <rect x="108" y="104" width="384" height="284" rx="19" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+          <!-- screws -->
+          <g fill="var(--screw)" stroke="var(--coral-dark)" stroke-width="2">
+            <circle cx="78" cy="178" r="10"/><circle cx="522" cy="178" r="10"/>
+            <circle cx="78" cy="308" r="10"/><circle cx="522" cy="308" r="10"/>
+          </g>
+          <!-- gear eyes (etched) -->
+          <g id="eyes" fill="none" stroke="var(--coral-dark)" stroke-width="3" stroke-linecap="round"></g>
+          <!-- nose -->
+          <path d="M300 168 L318 202 H282 Z" fill="none" stroke="var(--coral-dark)" stroke-width="4" stroke-linejoin="round"/>
+          <!-- mouth window -->
+          <rect x="150" y="232" width="300" height="130" rx="12" fill="var(--coral-edge)"/>
+          <rect x="156" y="238" width="288" height="118" rx="8" fill="var(--window)"/>
+          <defs>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+            <radialGradient id="sheen" cx="50%" cy="0%" r="90%">
+              <stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g id="glowLayer" filter="url(#glow)"></g>
+          <g id="ledLayer"></g>
+          <rect x="156" y="238" width="288" height="118" rx="8" fill="url(#sheen)" pointer-events="none"/>
+          <!-- clip tab -->
+          <rect x="256" y="392" width="88" height="18" rx="5" fill="var(--coral)" stroke="var(--coral-dark)" stroke-width="2"/>
+        </svg></div>
+      <div class="now">
+        <div>
+          <div class="label">Now showing</div>
+          <div class="what" id="nowWhat">…</div>
+          <div class="follow" id="follow"></div>
+        </div>
+        <div class="transport">
+          <button class="icon" id="prev" aria-label="Previous item in the preview">◀</button>
+          <button class="icon" id="pause" aria-label="Pause the preview">❚❚</button>
+          <button class="icon" id="next" aria-label="Next item in the preview">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-do">
+      <h2 id="h-do">Make it do something</h2>
+      <div class="acts" id="acts"></div>
+      <div class="say">
+        <h2>Say something</h2>
+        <div class="say-row">
+          <input type="text" id="msg" maxlength="80" placeholder="Dinner is ready!" aria-label="Message">
+          <input type="number" id="mins" min="1" max="240" value="10" aria-label="Minutes to keep repeating">
+          <button class="primary" id="sayBtn">Say it</button>
+          <button id="hush">Stop</button>
+        </div>
+        <div class="chips" id="presets"></div>
+        <div class="hint" id="sayHint">The mouth flashes, gasps, talks, then scrolls the message, and repeats it every few minutes until the time is up.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-bottom">
+    <section class="card" aria-labelledby="h-pl">
+      <div class="pl-head">
+        <h2 id="h-pl">Playlist</h2>
+        <select id="plSel" aria-label="Active playlist"></select>
+      </div>
+      <ul class="pl" id="playlist"></ul>
+      <p class="note">Only items with something to say right now are listed: a stopped container, rain over the threshold, bins the night before, and anything inside its time window. Click one to preview it.</p>
+      <div class="srcs" id="srcs"></div>
+    </section>
+
+    <div class="stack">
+      <section class="card" aria-labelledby="h-set">
+        <h2 id="h-set">Settings</h2>
+        <div class="form">
+          <div class="field">
+            <label for="bright">Brightness</label>
+            <div class="ctl"><input type="range" id="bright" min="5" max="100" value="70"><output id="brightOut">70%</output></div>
+          </div>
+          <div class="field">
+            <label for="speed">Scroll speed</label>
+            <div class="ctl"><input type="range" id="speed" min="6" max="40" value="20"><output id="speedOut">20 col/s</output></div>
+          </div>
+          <div class="field">
+            <label for="mood">Fun animations</label>
+            <div class="ctl">
+              <select id="mood">
+                <option value="0">Off</option>
+                <option value="6">Now and then</option>
+                <option value="3">Often</option>
+                <option value="1">After every item</option>
+              </select>
+            </div>
+            <small>Teeth, tongue and smiles between items.</small>
+          </div>
+          <div class="field">
+            <label for="offAt">Screen off</label>
+            <div class="ctl"><input type="time" id="offAt" aria-label="Screen off at"><span class="hint">to</span><input type="time" id="onAt" aria-label="Screen on at"></div>
+            <small>It yawns and fades out at the off time. Leave both empty to stay on.</small>
+          </div>
+          <div class="field">
+            <label>Mouth orientation</label>
+            <div class="seg" role="group" aria-label="Mouth orientation">
+              <button id="rot0" aria-pressed="true">Normal</button>
+              <button id="rot180" aria-pressed="false">Upside down</button>
+            </div>
+            <small>Flip it if text on the bot reads upside down.</small>
+          </div>
+          <div class="field">
+            <label>Preview colour</label>
+            <div class="seg" role="group" aria-label="Preview colour">
+              <button id="tintBot" aria-pressed="true">In the bot</button>
+              <button id="tintWhite" aria-pressed="false">Bare LEDs</button>
+            </div>
+          </div>
+          <div class="msgline" id="setMsg"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-m">
+        <h2 id="h-m">Maintenance</h2>
+        <div class="stats" id="stats"></div>
+        <div class="maint-acts">
+          <button data-act="restart-kiosk">Restart mouth</button>
+          <button data-act="restart-web">Restart web service</button>
+          <button data-act="update-app">Update (git pull)</button>
+          <button data-act="update-os">Update OS</button>
+          <a class="btn" href="/api/backup">Download backup</a>
+          <button class="danger" data-act="reboot" data-confirm="1">Reboot</button>
+          <button class="danger" data-act="shutdown" data-confirm="1">Shut down</button>
+        </div>
+        <div class="log" id="log" aria-live="polite">Ready.</div>
+        <div class="say-row">
+          <select id="logUnit" aria-label="Log to show"><option value="kiosk">Mouth log</option><option value="web">Web service log</option><option value="update">OS update log</option></select>
+          <button id="logBtn">Show log</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h-c">
+    <h2 id="h-c">Content</h2>
+    <div class="editor-grid">
+      <div>
+        <ul class="files" id="files"></ul>
+        <div class="newrow"><input id="newName" placeholder="new-playlist" aria-label="New playlist name"><button id="newBtn">New</button></div>
+      </div>
+      <div class="stack stack-3">
+        <div class="ed-bar">
+          <span class="name" id="edName">—</span>
+          <div class="btns">
+            <button id="edPreview">Preview</button>
+            <button id="edActivate">Make active</button>
+            <button class="danger" id="edDelete">Delete</button>
+            <button class="primary" id="edSave">Save</button>
+          </div>
+        </div>
+        <textarea id="editor" spellcheck="false" aria-label="Config file"></textarea>
+        <div class="msgline" id="edMsg"></div>
+        <div class="steps" id="edSteps"></div>
+        <details class="help">
+          <summary>Page types for the Scroll Bot</summary>
+          <p>Every page can have <code>when: {days: [mon, fri], hours: "07:00-08:30"}</code> and <code>label: "Bedtime"</code> (the name shown here).</p>
+          <p><code>clock</code> (secs) · <code>weather</code> (show: now|tomorrow, graph, rain, rain_over, describe) · <code>bins</code> (within_days) · <code>countdown</code> (events, within_days, max) · <code>birthdays</code> (within_days) · <code>weekday</code> (days, day: today|tomorrow) · <code>docker</code> (only, ignore, quiet_when_ok) · <code>unraid</code> (detail) · <code>plex</code> · <code>homeassistant</code> (lines or template, mood) · <code>text</code> (text, anim, talk) · <code>big</code> (text, up to 4 characters) · <code>animation</code> (name: teeth, smile, frown, surprised, tongue, yawn, wave, equaliser, heartbeat, rain, plasma).</p>
+          <p>Text tokens: <code>{time} {weekday} {wd} {day} {month} {mon} {year}</code>. Connection details live in <code>sources.yaml</code>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>Scroll Bot · <a href="https://github.com/seeburginrun/pi-marquee">Based on pi-marquee by seeburginrun</a> (source code, AGPL-3.0) · <span id="ver"></span></footer>
+</div>
+
+<script src="/static/scroll-visuals.js"></script>
+<script src="/static/scroll-admin.js"></script>
+</body>
+</html>

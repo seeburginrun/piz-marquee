@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pi-marquee Admin</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/components.css">
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+<header>
+  <img src="/logo.svg" alt="pi-marquee" class="logo">
+  <div class="host"><span id="hostname">…</span> <span id="hostip" class="muted"></span></div>
+  <span id="health" class="pill">…</span>
+</header>
+
+<div id="pwwarn" class="banner" hidden>
+  No admin password is set, so anyone on your network can use this page.
+  On the Pi run <code>sudo pi-marquee-passwd</code> to set one.
+</div>
+
+<nav>
+  <button data-tab="board" class="active">Board</button>
+  <button data-tab="content">Content</button>
+  <button data-tab="settings">Settings</button>
+  <button data-tab="maint">Maintenance</button>
+</nav>
+
+<main>
+<!-- BOARD -->
+<section id="tab-board" class="tab active">
+  <div class="grid two">
+    <div class="card">
+      <h2>Live board</h2>
+      <div class="previewwrap"><iframe id="live" src="/board?preview=1" title="Live board"></iframe></div>
+      <div class="row">
+        <label>Playlist
+          <select id="playlistSel"></select>
+        </label>
+        <button id="reloadBoard" class="ghost">Reload kiosk page</button>
+        <button id="refreshData" class="ghost">Refresh data</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Quick message</h2>
+      <p class="muted">Shown straight away on top of the playlist, then the playlist carries on.</p>
+      <textarea id="msgText" rows="3" placeholder="DINNER IS READY"></textarea>
+      <div class="row">
+        <label>For <input id="msgMins" type="number" min="1" max="1440" value="10"> minutes</label>
+        <button id="msgSend" class="primary">Show message</button>
+        <button id="msgClear" class="ghost">Clear</button>
+      </div>
+      <div class="chips" id="msgPresets"></div>
+      <h2 class="mt">Sources</h2>
+      <table class="tbl" id="srcTable"><tbody></tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Pages in rotation <span class="muted" id="pageCount"></span></h2>
+    <div id="pagesNow" class="pages"></div>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<section id="tab-content" class="tab">
+  <div class="grid editor">
+    <div class="card">
+      <h2>Config files</h2>
+      <ul id="fileList" class="files"></ul>
+      <div class="row"><input id="newName" placeholder="new-playlist"><button id="newBtn" class="ghost">New</button></div>
+      <details class="help">
+        <summary>Page types and line markup</summary>
+        <p><b>Markup:</b> <code>^TEXT</code> centre · <code>&gt;TEXT</code> right · <code>@TEXT</code> right, accent colour ·
+        <code>LEFT|RIGHT</code> two columns. Tokens: <code>{time} {weekday} {wd} {day} {month} {mon} {date} {year}</code>.</p>
+        <p><b>Every page can have</b> <code>hold: 12</code> (seconds) and
+        <code>when: {days: [mon, fri], hours: "06:00-09:00"}</code>.</p>
+        <p><b>Types:</b> <span id="typeList"></span>. See the comments in the example playlists for options.</p>
+      </details>
+    </div>
+    <div class="card">
+      <div class="row spread">
+        <h2 id="editName">—</h2>
+        <div class="row">
+          <button id="previewBtn" class="ghost">Preview</button>
+          <button id="activateBtn" class="ghost">Make active</button>
+          <button id="deleteBtn" class="ghost danger">Delete</button>
+          <button id="saveBtn" class="primary">Save</button>
+        </div>
+      </div>
+      <textarea id="editor" spellcheck="false" rows="24"></textarea>
+      <div id="editMsg" class="msg"></div>
+      <div id="previewPages" class="pages"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" class="tab">
+  <div class="grid two">
+    <div class="card">
+      <h2>Display</h2>
+      <div class="form">
+        <label>Theme <select id="s_theme"></select></label>
+        <label>Columns <input id="s_cols" type="number" min="4" max="40"></label>
+        <label>Rows <input id="s_rows" type="number" min="2" max="20"></label>
+        <label>Seconds per page <input id="s_hold_seconds" type="number" min="2" max="600"></label>
+        <label>Spin style <select id="s_speed"></select></label>
+        <label>Flip speed (ms) <input id="s_flip_ms" type="number" min="60" max="600"></label>
+        <label>Cascade delay (ms) <input id="s_char_delay" type="number" min="0" max="200"></label>
+        <label class="check"><input id="s_sound" type="checkbox"> Click sound (needs a speaker)</label>
+        <label class="check"><input id="s_show_errors" type="checkbox"> Show "unavailable" pages when a source fails</label>
+      </div>
+      <p class="muted">The 7" screen suits 16×6. Changing size, theme or speed reloads the board.</p>
+    </div>
+    <div class="card">
+      <h2>Screen</h2>
+      <div class="form">
+        <label>Brightness <input id="s_brightness" type="range" min="5" max="100"> <span id="briVal"></span></label>
+        <label>Screen off at <input id="s_off_at" type="time"></label>
+        <label>Screen on at <input id="s_on_at" type="time"></label>
+      </div>
+      <div class="row">
+        <button id="scrOff" class="ghost">Screen off now</button>
+        <button id="scrOn" class="ghost">Screen on now</button>
+      </div>
+      <p class="muted">Leave both times empty to keep the screen on all the time.</p>
+    </div>
+  </div>
+  <div class="row"><button id="saveSettings" class="primary">Save settings</button><span id="setMsg" class="msg"></span></div>
+</section>
+
+<!-- MAINTENANCE -->
+<section id="tab-maint" class="tab">
+  <div class="stats" id="stats"></div>
+  <div class="grid two">
+    <div class="card">
+      <h2>Actions</h2>
+      <div class="actions">
+        <button data-act="restart-kiosk" class="ghost">Restart kiosk browser</button>
+        <button data-act="restart-web" class="ghost">Restart web service</button>
+        <button data-act="update-app" class="ghost" data-confirm="Pull the latest pi-marquee code from git and restart?">Update pi-marquee (git pull)</button>
+        <button data-act="update-os" class="ghost" data-confirm="Run apt full-upgrade in the background? Check the update log afterwards.">Update OS packages</button>
+        <a class="btn ghost" href="/api/backup">Download config backup</a>
+        <button data-act="reboot" class="danger" data-confirm="Reboot the Pi now?">Reboot</button>
+        <button data-act="shutdown" class="danger" data-confirm="Shut down the Pi? You will need to unplug and replug the power to start it again.">Shut down</button>
+      </div>
+      <pre id="actOut" class="out"></pre>
+    </div>
+    <div class="card">
+      <div class="row spread">
+        <h2>Logs</h2>
+        <div class="row">
+          <select id="logUnit"><option value="web">Web service</option><option value="kiosk">Kiosk</option><option value="update">OS update</option></select>
+          <button id="logBtn" class="ghost">Refresh</button>
+        </div>
+      </div>
+      <pre id="logOut" class="out tall"></pre>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="credit">Split-flap board · <a href="https://github.com/seeburginrun/pi-marquee">Based on pi-marquee by seeburginrun</a> (source code, AGPL-3.0)</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/admin.js"></script>
+</body>
+</html>

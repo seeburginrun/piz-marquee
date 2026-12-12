@@ -1,0 +1,13 @@
+# MIXED - the clock, a lap of status and an effect, then round again.
+pages:
+  - type: clock
+  - type: weather
+  - type: docker
+    quiet_when_ok: true      # only when something is down
+  - type: bins
+  - type: effect
+    name: rainbow
+    secs: 8
+  - type: text
+    text: "{time} {wd} {day} {mon}"
+    color: cyan

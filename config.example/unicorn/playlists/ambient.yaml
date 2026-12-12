@@ -1,0 +1,10 @@
+# AMBIENT - lighting effects, inspired by Pimoroni's Unicorn HAT HD examples.
+# effect names: rainbow, plasma, swirl, checker, fire, candle, stars, matrix, life, equaliser, heart
+pages:
+  - {type: effect, name: candle, secs: 60}
+  - {type: effect, name: plasma, secs: 40}
+  - {type: effect, name: stars, secs: 30}
+  - {type: effect, name: fire, secs: 40}
+  - {type: effect, name: matrix, secs: 30}
+  - {type: effect, name: life, secs: 40}
+  - {type: effect, name: swirl, secs: 30}

@@ -1,0 +1,44 @@
+# Connection details and family data used by the playlists.
+# This file holds secrets: it is only readable through the password-protected admin page.
+
+weather:                       # Open-Meteo, no API key needed
+  name: HOME                   # label on the weather page
+  lat: 51.51                   # set to your own location (this is central London)
+  lon: -0.13
+  units: metric                # metric or imperial
+  refresh_minutes: 15
+
+homeassistant:
+  url: http://homeassistant.local:8123
+  token: ""                    # HA profile > Security > Long-lived access tokens
+  refresh_seconds: 30
+  verify_ssl: true
+
+unraid:                        # Unraid 7.2+ built-in API (older: Unraid Connect plugin)
+  url: http://tower.local      # your Unraid web UI address
+  api_key: ""                  # Settings > Management Access > API Keys (a read-only/guest role is enough)
+  refresh_seconds: 60
+  verify_ssl: false            # Unraid often uses a self-signed cert on https
+
+tautulli:                      # for the Plex "now playing" page
+  url: http://tower.local:8181
+  api_key: ""                  # Tautulli > Settings > Web Interface > API key
+  refresh_seconds: 30
+
+labman:                        # optional: the "labman" page, for a labman homelab monitor. Leave it out if you have none
+  url: http://192.168.1.10:8720
+  token: ""                    # labman's read-only summary token
+  refresh_seconds: 60
+
+family:
+  birthdays:                   # YYYY-MM-DD shows the age they turn; MM-DD hides it
+    - {name: GRAN, date: "05-20"}
+    - {name: ALEX, date: "2018-09-15"}
+  countdowns:                  # MM-DD repeats every year, YYYY-MM-DD is one-off
+    - {name: CHRISTMAS, date: "12-25"}
+    - {name: HALLOWEEN, date: "10-31"}
+    - {name: HOLIDAY, date: "2027-04-03"}
+  bins:                        # first = any past or future collection date for that bin
+    - {name: GREY BIN, first: "2026-10-22", every_weeks: 2}
+    - {name: BLUE BIN, first: "2026-10-29", every_weeks: 2}
+    - {name: GREEN BIN, first: "2026-10-22", every_weeks: 2}

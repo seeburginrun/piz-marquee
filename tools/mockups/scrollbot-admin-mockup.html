@@ -1,0 +1,718 @@
+<title>Scroll Bot Admin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one control room. The bot stands on a lit stage at left; "make it do something" sits beside it;
+   playlist, settings and maintenance run underneath. Dark-first, with a light theme. */
+:root {
+  --bg: #121419; --surface: #1a1d24; --surface-2: #222630; --line: #2c313c;
+  --fg: #ecebe8; --muted: #969ca8; --accent: #f47b5c; --accent-ink: #2a0e06;
+  --ok: #5cc28a; --warn: #f1b552; --bad: #ef6b5e;
+  --stage-a: #1b2433; --stage-b: #0e1117; --bokeh: rgba(255, 196, 120, .16); --bokeh-2: rgba(110, 170, 255, .12);
+  --coral: #f6a08b; --coral-edge: #e2735b; --coral-dark: #c95a43; --leg: #f0642f; --screw: #fde9e2;
+  --window: #2a0f07; --led-on: #ffb338; --led-off: #4a1c0d;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eef0f3; --surface: #ffffff; --surface-2: #f4f5f8; --line: #d9dde4;
+    --fg: #1b1d22; --muted: #5d6470; --accent: #d4553a; --accent-ink: #ffffff;
+    --ok: #23885a; --warn: #b07210; --bad: #c63d31;
+    --stage-a: #dfe6f0; --stage-b: #c9d2de; --bokeh: rgba(255, 170, 90, .28); --bokeh-2: rgba(90, 140, 230, .18);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #eef0f3; --surface: #ffffff; --surface-2: #f4f5f8; --line: #d9dde4;
+  --fg: #1b1d22; --muted: #5d6470; --accent: #d4553a; --accent-ink: #ffffff;
+  --ok: #23885a; --warn: #b07210; --bad: #c63d31;
+  --stage-a: #dfe6f0; --stage-b: #c9d2de; --bokeh: rgba(255, 170, 90, .28); --bokeh-2: rgba(90, 140, 230, .18);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  padding-block: 16px; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 38px; height: 38px; }
+.brand b { font: 600 22px/1 var(--display); letter-spacing: .02em; }
+.host { font: 13px var(--mono); color: var(--muted); }
+.pills { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { font-size: 12px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); white-space: nowrap; }
+.pill.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.pill.ok::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; }
+
+.grid-top { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.grid-bottom { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+@media (max-width: 920px) { .grid-top, .grid-bottom { grid-template-columns: 1fr; } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; display: grid; gap: 14px; align-content: start; }
+h2 { margin: 0; font: 600 13px/1.2 var(--display); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+h2 .tag { text-transform: none; letter-spacing: 0; font: 500 12px var(--body); color: var(--muted); border: 1px dashed var(--line); border-radius: 99px; padding: 1px 8px; }
+p.note { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 62ch; }
+
+/* stage */
+.stage {
+  position: relative; border-radius: 12px; overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 22%, var(--bokeh) 0 26px, transparent 27px),
+    radial-gradient(circle at 30% 12%, var(--bokeh) 0 16px, transparent 17px),
+    radial-gradient(circle at 78% 30%, var(--bokeh) 0 22px, transparent 23px),
+    radial-gradient(circle at 88% 14%, var(--bokeh-2) 0 30px, transparent 31px),
+    radial-gradient(circle at 62% 8%, var(--bokeh-2) 0 18px, transparent 19px),
+    linear-gradient(180deg, var(--stage-a), var(--stage-b));
+  aspect-ratio: 16 / 11; max-width: 100%;
+  display: grid; place-items: center;
+}
+.stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 18%; background: linear-gradient(180deg, transparent, rgba(0,0,0,.28)); pointer-events: none; }
+.stage svg { width: 88%; height: auto; max-height: 96%; filter: drop-shadow(0 18px 18px rgba(0,0,0,.35)); }
+.now { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.now .label { font-size: 13px; color: var(--muted); }
+.now .what { font: 500 15px var(--body); }
+.now .what small { color: var(--muted); font: 12px var(--mono); margin-left: 6px; }
+.transport { margin-left: auto; display: flex; gap: 6px; }
+
+button, .btn {
+  font: 600 14px var(--body); color: var(--fg); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 9px; padding: 8px 13px; cursor: pointer;
+}
+button:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.danger { color: var(--bad); }
+button.danger.armed { background: var(--bad); color: #fff; border-color: var(--bad); }
+button.icon { padding: 8px 10px; min-width: 40px; }
+
+.acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.act { display: grid; gap: 6px; justify-items: start; text-align: left; padding: 10px 12px; }
+.act canvas { width: 68px; height: 28px; border-radius: 4px; background: var(--window); image-rendering: pixelated; }
+.act span { font-weight: 600; }
+.act em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--muted); }
+
+.say { display: grid; gap: 8px; }
+.say-row { display: flex; gap: 8px; flex-wrap: wrap; }
+input[type=text], input[type=number], input[type=time], select {
+  font: 15px var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 9px; padding: 8px 11px; min-width: 0;
+}
+#msg { flex: 1 1 220px; font-family: var(--mono); text-transform: uppercase; }
+#mins { width: 74px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 12.5px var(--mono); padding: 4px 9px; border-radius: 99px; }
+.hint { font-size: 12.5px; color: var(--muted); }
+
+/* playlist */
+.pl { list-style: none; margin: 0; padding: 0; display: grid; }
+.pl li {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+  padding: 9px 8px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 8px;
+}
+.pl li:first-child { border-top: 0; }
+.pl li:hover { background: var(--surface-2); }
+.pl li.on { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+.pl li.on .idx { background: var(--accent); color: var(--accent-ink); }
+.pl .idx { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; background: var(--surface-2); font: 500 12px var(--mono); color: var(--muted); }
+.pl .t { min-width: 0; }
+.pl .t b { font-weight: 600; }
+.pl .t div { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.pl .meta { display: flex; gap: 6px; align-items: center; justify-content: end; flex-wrap: wrap; }
+.kind { font: 500 11px var(--mono); padding: 2px 7px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); }
+.when { font: 11px var(--mono); color: var(--warn); }
+
+.form { display: grid; gap: 12px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+.field label { font-weight: 500; }
+.field small { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
+.field output { font: 13px var(--mono); color: var(--muted); min-width: 52px; text-align: right; }
+.field .ctl { display: flex; gap: 8px; align-items: center; }
+input[type=range] { accent-color: var(--accent); width: 150px; max-width: 40vw; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 12px; background: transparent; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+.stat .k { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.stat .v { font: 500 19px var(--mono); font-variant-numeric: tabular-nums; }
+.stat .s { font-size: 12px; color: var(--muted); }
+.bar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.maint-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.log { font: 12px/1.55 var(--mono); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; color: var(--muted); min-height: 44px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+footer { color: var(--muted); font-size: 12.5px; text-align: center; padding-top: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="27" y="4" width="10" height="10" rx="5" fill="var(--leg)"/>
+        <rect x="30" y="12" width="4" height="8" fill="var(--coral-edge)"/>
+        <rect x="8" y="18" width="48" height="40" rx="7" fill="var(--coral)"/>
+        <circle cx="22" cy="30" r="4" fill="none" stroke="var(--coral-dark)" stroke-width="2"/>
+        <circle cx="42" cy="30" r="4" fill="none" stroke="var(--coral-dark)" stroke-width="2"/>
+        <rect x="15" y="40" width="34" height="11" rx="2" fill="var(--window)"/>
+        <path d="M18 46h3l2-3 3 6 3-7 3 8 3-6 3 3 2-1h4" fill="none" stroke="var(--led-on)" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+      <b>Scroll Bot</b>
+    </div>
+    <span class="host">scrollbot.local · 192.168.1.51</span>
+    <div class="pills">
+      <span class="pill ok">Running</span>
+      <span class="pill">Prototype · example data</span>
+    </div>
+  </header>
+
+  <div class="grid-top">
+    <section class="card" aria-labelledby="h-live">
+      <h2 id="h-live">Live</h2>
+      <div class="stage">
+        <svg id="bot" viewBox="0 0 600 450" role="img" aria-label="Scroll Bot showing the current visual on its LED mouth">
+          <!-- legs (behind) -->
+          <g fill="none" stroke="var(--leg)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M205 360 L160 392 L160 432"/>
+            <path d="M395 360 L440 392 L440 432"/>
+          </g>
+          <!-- antenna -->
+          <circle cx="300" cy="36" r="22" fill="var(--leg)"/>
+          <rect x="288" y="52" width="24" height="34" rx="4" fill="var(--coral-edge)"/>
+          <path d="M262 98 L272 78 H328 L338 98 Z" fill="var(--coral)"/>
+          <!-- ears, with a darker edge for acrylic thickness -->
+          <path d="M108 150 H72 a12 12 0 0 0 -12 12 V188 H48 V300 H60 V320 a12 12 0 0 0 12 12 H108 Z" fill="var(--coral-dark)" transform="translate(5 7)"/>
+          <path d="M108 150 H72 a12 12 0 0 0 -12 12 V188 H48 V300 H60 V320 a12 12 0 0 0 12 12 H108 Z" fill="var(--coral)"/>
+          <path d="M492 150 H528 a12 12 0 0 1 12 12 V188 H552 V300 H540 V320 a12 12 0 0 1 -12 12 H492 Z" fill="var(--coral-dark)" transform="translate(5 7)"/>
+          <path d="M492 150 H528 a12 12 0 0 1 12 12 V188 H552 V300 H540 V320 a12 12 0 0 1 -12 12 H492 Z" fill="var(--coral)"/>
+          <!-- head -->
+          <rect x="100" y="96" width="400" height="300" rx="24" fill="var(--coral-dark)" transform="translate(6 9)"/>
+          <rect x="100" y="96" width="400" height="300" rx="24" fill="var(--coral)"/>
+          <rect x="108" y="104" width="384" height="284" rx="19" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+          <!-- screws -->
+          <g fill="var(--screw)" stroke="var(--coral-dark)" stroke-width="2">
+            <circle cx="78" cy="178" r="10"/><circle cx="522" cy="178" r="10"/>
+            <circle cx="78" cy="308" r="10"/><circle cx="522" cy="308" r="10"/>
+          </g>
+          <!-- gear eyes (etched) -->
+          <g id="eyes" fill="none" stroke="var(--coral-dark)" stroke-width="3" stroke-linecap="round"></g>
+          <!-- nose -->
+          <path d="M300 168 L318 202 H282 Z" fill="none" stroke="var(--coral-dark)" stroke-width="4" stroke-linejoin="round"/>
+          <!-- mouth window -->
+          <rect x="150" y="232" width="300" height="130" rx="12" fill="var(--coral-edge)"/>
+          <rect x="156" y="238" width="288" height="118" rx="8" fill="var(--window)"/>
+          <defs>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+            <radialGradient id="sheen" cx="50%" cy="0%" r="90%">
+              <stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g id="glowLayer" filter="url(#glow)"></g>
+          <g id="ledLayer"></g>
+          <rect x="156" y="238" width="288" height="118" rx="8" fill="url(#sheen)" pointer-events="none"/>
+          <!-- clip tab -->
+          <rect x="256" y="392" width="88" height="18" rx="5" fill="var(--coral)" stroke="var(--coral-dark)" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="now">
+        <div>
+          <div class="label">Now showing</div>
+          <div class="what" id="nowWhat">Clock</div>
+        </div>
+        <div class="transport">
+          <button class="icon" id="prev" aria-label="Previous item">◀</button>
+          <button class="icon" id="pause" aria-label="Pause">❚❚</button>
+          <button class="icon" id="next" aria-label="Next item">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-do">
+      <h2 id="h-do">Make it do something</h2>
+      <div class="acts" id="acts"></div>
+      <div class="say">
+        <h2>Say something</h2>
+        <div class="say-row">
+          <input type="text" id="msg" maxlength="80" placeholder="Dinner is ready!" aria-label="Message">
+          <input type="number" id="mins" min="1" max="240" value="10" aria-label="Minutes to repeat">
+          <button class="primary" id="sayBtn">Say it</button>
+        </div>
+        <div class="chips" id="presets"></div>
+        <div class="hint">The mouth flashes, gasps, talks, then scrolls the message. It repeats every few minutes until the time runs out.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-bottom">
+    <section class="card" aria-labelledby="h-pl">
+      <h2 id="h-pl">Playlist <span class="tag">bedroom.yaml · active</span></h2>
+      <ul class="pl" id="playlist"></ul>
+      <p class="note">Click an item to jump to it. Items with a time rule (amber) only play inside their window; data items without anything to say are skipped, so the frown only appears when a container is actually down.</p>
+    </section>
+
+    <div class="grid" style="display:grid;gap:18px;align-content:start;min-width:0">
+      <section class="card" aria-labelledby="h-set">
+        <h2 id="h-set">Settings</h2>
+        <div class="form">
+          <div class="field">
+            <label for="bright">Brightness</label>
+            <div class="ctl"><input type="range" id="bright" min="10" max="100" value="70"><output id="brightOut">70%</output></div>
+          </div>
+          <div class="field">
+            <label for="speed">Scroll speed</label>
+            <div class="ctl"><input type="range" id="speed" min="8" max="40" value="20"><output id="speedOut">20 col/s</output></div>
+          </div>
+          <div class="field">
+            <label for="mood">Fun animations</label>
+            <div class="ctl">
+              <select id="mood">
+                <option value="0">Off</option>
+                <option value="6">Now and then</option>
+                <option value="3" selected>Often</option>
+              </select>
+            </div>
+            <small>Teeth, tongue and smiles between items.</small>
+          </div>
+          <div class="field">
+            <label for="offAt">Screen off</label>
+            <div class="ctl"><input type="time" id="offAt" value="22:30" aria-label="Screen off at"><span class="hint">to</span><input type="time" id="onAt" value="06:45" aria-label="Screen on at"></div>
+            <small>It yawns and fades out at the off time.</small>
+          </div>
+          <div class="field">
+            <label>Preview colour</label>
+            <div class="seg" role="group" aria-label="Preview colour">
+              <button id="tintBot" aria-pressed="true">In the bot</button>
+              <button id="tintWhite" aria-pressed="false">Bare LEDs</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-m">
+        <h2 id="h-m">Maintenance</h2>
+        <div class="stats">
+          <div class="stat"><span class="k">CPU temp</span><span class="v">46.2°C</span><span class="s">Load 0.21</span><div class="bar"><i style="width:46%"></i></div></div>
+          <div class="stat"><span class="k">Memory</span><span class="v">138 MB</span><span class="s">of 427 MB</span><div class="bar"><i style="width:32%"></i></div></div>
+          <div class="stat"><span class="k">SD card</span><span class="v">3.1 GB</span><span class="s">of 29 GB</span><div class="bar"><i style="width:11%"></i></div></div>
+          <div class="stat"><span class="k">Wi-Fi</span><span class="v">−58 dBm</span><span class="s">2.4 GHz · good</span><div class="bar"><i style="width:70%"></i></div></div>
+          <div class="stat"><span class="k">Uptime</span><span class="v">6d 4h</span><span class="s">Pi Zero W · v1.0</span></div>
+          <div class="stat"><span class="k">Power</span><span class="v" style="color:var(--ok)">OK</span><span class="s">No under-voltage</span></div>
+        </div>
+        <div class="maint-acts">
+          <button data-act="Service restarted. The mouth comes back in a few seconds.">Restart service</button>
+          <button data-act="Already on the latest version (v1.0).">Update Scroll Bot</button>
+          <button data-act="Config backup prepared: scrollbot-config-20261022.zip">Download backup</button>
+          <button class="danger" data-confirm="Rebooting. Back in about 40 seconds.">Reboot</button>
+          <button class="danger" data-confirm="Shutting down. Wait for the green LED to stop before unplugging.">Shut down</button>
+        </div>
+        <div class="log" id="log" aria-live="polite">Ready.</div>
+      </section>
+    </div>
+  </div>
+
+  <footer>Prototype of the Scroll Bot admin page. The bot, playlist and stats use example data; the mouth runs the same visuals as the terminal simulator.</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const W = 17, H = 7, FPS = 20;
+
+  // ── fonts (same as scrollbot_sim.py) ──
+  const f = d => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.split(' ')]));
+  const FONT5 = f({
+    A: ".###. #...# #...# ##### #...# #...# #...#", B: "####. #...# #...# ####. #...# #...# ####.",
+    C: ".###. #...# #.... #.... #.... #...# .###.", D: "####. #...# #...# #...# #...# #...# ####.",
+    E: "##### #.... #.... ####. #.... #.... #####", F: "##### #.... #.... ####. #.... #.... #....",
+    G: ".###. #...# #.... #.### #...# #...# .####", H: "#...# #...# #...# ##### #...# #...# #...#",
+    I: "### .#. .#. .#. .#. .#. ###", J: "..### ...#. ...#. ...#. ...#. #..#. .##..",
+    K: "#...# #..#. #.#.. ##... #.#.. #..#. #...#", L: "#.... #.... #.... #.... #.... #.... #####",
+    M: "#...# ##.## #.#.# #.#.# #...# #...# #...#", N: "#...# #...# ##..# #.#.# #..## #...# #...#",
+    O: ".###. #...# #...# #...# #...# #...# .###.", P: "####. #...# #...# ####. #.... #.... #....",
+    Q: ".###. #...# #...# #...# #.#.# #..#. .##.#", R: "####. #...# #...# ####. #.#.. #..#. #...#",
+    S: ".#### #.... #.... .###. ....# ....# ####.", T: "##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..",
+    U: "#...# #...# #...# #...# #...# #...# .###.", V: "#...# #...# #...# #...# #...# .#.#. ..#..",
+    W: "#...# #...# #...# #.#.# #.#.# #.#.# .#.#.", X: "#...# #...# .#.#. ..#.. .#.#. #...# #...#",
+    Y: "#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..", Z: "##### ....# ...#. ..#.. .#... #.... #####",
+    0: ".###. #...# #..## #.#.# ##..# #...# .###.", 1: ".#. ##. .#. .#. .#. .#. ###",
+    2: ".###. #...# ....# ...#. ..#.. .#... #####", 3: "##### ...#. ..#.. ...#. ....# #...# .###.",
+    4: "...#. ..##. .#.#. #..#. ##### ...#. ...#.", 5: "##### #.... ####. ....# ....# #...# .###.",
+    6: "..##. .#... #.... ####. #...# #...# .###.", 7: "##### ....# ...#. ..#.. .#... .#... .#...",
+    8: ".###. #...# #...# .###. #...# #...# .###.", 9: ".###. #...# #...# .#### ....# ...#. .##..",
+    ".": ". . . . . . #", ",": ".. .. .. .. .. .# #.", ":": ". # . . # . .", "!": "# # # # # . #",
+    "?": ".###. #...# ....# ...#. ..#.. ..... ..#..", "'": "# # . . . . .", "-": ".... .... .... #### .... .... ....",
+    "+": "..... ..#.. ..#.. ##### ..#.. ..#.. .....", "°": ".#. #.# .#. ... ... ... ...",
+    "&": ".##.. #..#. #.#.. .#... #.#.# #..#. .##.#", " ": "... ... ... ... ... ... ...",
+  });
+  const FONT3 = f({
+    0: "### #.# #.# #.# ###", 1: ".#. ##. .#. .#. ###", 2: "### ..# ### #.. ###", 3: "### ..# .## ..# ###",
+    4: "#.# #.# ### ..# ..#", 5: "### #.. ### ..# ###", 6: "### #.. ### #.# ###", 7: "### ..# ..# .#. .#.",
+    8: "### #.# ### #.# ###", 9: "### #.# ### ..# ###", D: "##. #.# #.# #.# ##.", E: "### #.. ##. #.. ###",
+    T: "### .#. .#. .#. .#.", U: "#.# #.# #.# #.# ###", "°": "## ## .. .. ..", " ": ". . . . .",
+  });
+
+  const blank = (v = 0) => Array.from({ length: H }, () => Array(W).fill(v));
+  function small(text) {
+    const rows = ['', '', '', '', ''];
+    [...text.toUpperCase()].forEach((ch, i) => {
+      const g = FONT3[ch] || FONT3[' '];
+      for (let y = 0; y < 5; y++) rows[y] += (i ? '.' : '') + g[y];
+    });
+    return rows;
+  }
+  function stamp(g, rows, x0, y0, b = 1) {
+    rows.forEach((r, y) => [...r].forEach((c, x) => {
+      if (c === '#' && x0 + x >= 0 && x0 + x < W && y0 + y >= 0 && y0 + y < H) g[y0 + y][x0 + x] = b;
+    }));
+    return g;
+  }
+  function sprite(rows, b = 1) {
+    const g = blank(), h = rows.length, w = Math.max(...rows.map(r => r.length));
+    const oy = Math.floor((H - h) / 2), ox = Math.floor((W - w) / 2);
+    rows.forEach((r, y) => [...r].forEach((c, x) => {
+      if (c === '#') g[oy + y][ox + x] = b; else if (c === '+') g[oy + y][ox + x] = b * 0.35;
+    }));
+    return g;
+  }
+
+  // ── mouths and icons ──
+  const E = '.'.repeat(W), T = '.###.###.###.###.';
+  const MOUTH = {
+    flat: [E, E, E, '#'.repeat(W), E, E, E],
+    smile: [E, '#...............#', '.#.............#.', '..##.........##..', '....##.....##....', '......#####......', E],
+    frown: [E, '......#####......', '....##.....##....', '..##.........##..', '.#.............#.', '#...............#', E],
+    o_small: [E, E, '......#####......', '.....#.....#.....', '......#####......', E, E],
+    o_big: ['......#####......', '....##.....##....', '...#.........#...', '...#.........#...', '...#.........#...', '....##.....##....', '......#####......'],
+    tongue_mid: [E, E, '#'.repeat(W), '......+++++......', '......+++++......', '.......+++.......', E],
+    tongue_left: [E, E, '#'.repeat(W), '.....+++++.......', '.....+++++.......', '......+++........', E],
+    tongue_right: [E, E, '#'.repeat(W), '.......+++++.....', '.......+++++.....', '........+++......', E],
+    teeth_open: [T, T, E, E, E, T, T], teeth_shut: [E, T, T, E, T, T, E], teeth_bite: [E, E, T, E, T, E, E],
+  };
+  const mouth = (n, b = 1) => sprite(MOUTH[n], b);
+  const ICON = {
+    rain: ['..##...', '.#..##.', '#.....#', '.#####.', '.......', '.#.#.#.', '#.#.#..'],
+    bin: ['..#..', '#####', '.#.#.', '.#.#.', '.#.#.', '.###.', '.#.#.'],
+  };
+  function iconText(icon, text) {
+    const g = blank(), ic = ICON[icon], t = small(text);
+    stamp(g, ic, 0, 0, 0.55);
+    const iw = ic[0].length, tw = t[0].length;
+    stamp(g, t, Math.min(iw + Math.max(1, Math.floor((W - iw - tw) / 2)), W - tw), 1);
+    return g;
+  }
+
+  // ── visuals (generators of [grid, seconds]) ──
+  const settings = { speed: 20, bright: 0.7, mood: 3, tint: 'bot' };
+  function* vClock(sec = 4) {
+    for (let i = 0; i < sec * 2; i++) {
+      const d = new Date(), g = blank();
+      stamp(g, small(String(d.getHours()).padStart(2, '0')), 0, 1);
+      if (i % 2 === 0) { g[2][8] = 1; g[4][8] = 1; }
+      stamp(g, small(String(d.getMinutes()).padStart(2, '0')), 10, 1);
+      yield [g, 0.5];
+    }
+  }
+  function* seq(list, b = 1) { for (const [n, s] of list) yield [mouth(n, b), s]; }
+  function* vTeeth() {
+    const s = [['teeth_shut', .5]];
+    for (let i = 0; i < 5; i++) s.push(['teeth_open', .1], ['teeth_shut', .1]);
+    s.push(['teeth_open', .7], ['teeth_shut', .12], ['teeth_bite', .5], ['teeth_shut', .3]);
+    yield* seq(s);
+  }
+  const vSmile = () => seq([['flat', .3], ['smile', 1.2], ['flat', .12], ['smile', 1.2]]);
+  const vFrown = () => seq([['flat', .3], ['frown', 1.6]]);
+  const vSurprised = () => seq([['flat', .3], ['o_small', .15], ['o_big', 1], ['o_small', .12], ['o_big', .9]]);
+  function* vTongue() {
+    yield [mouth('smile'), .5]; yield [mouth('flat'), .15];
+    for (let i = 0; i < 3; i++) for (const n of ['tongue_mid', 'tongue_left', 'tongue_right']) yield [mouth(n), .18];
+    yield [mouth('tongue_mid'), .18]; yield [mouth('smile'), .6];
+  }
+  function* vYawn() {
+    for (const [b, n, s] of [[1, 'flat', .3], [1, 'o_small', .3], [1, 'o_big', 1.4], [1, 'o_small', .3], [.6, 'flat', .6], [.3, 'flat', .6], [.1, 'flat', .6]])
+      yield [mouth(n, b), s];
+  }
+  function* vWave(sec = 3) {
+    const ph = Math.random() * 10, sd = [0, 0, 0].map(() => 0.6 + Math.random());
+    for (let fr = 0; fr < sec * FPS; fr++) {
+      const t = fr / FPS;
+      const env = Math.pow(Math.min(1, Math.max(0, (Math.sin(t * 7 + ph) + 0.45) / 1.45)), 0.6) * (0.65 + 0.35 * Math.sin(t * 1.9 + ph));
+      const g = blank(); g[3] = Array(W).fill(0.45);
+      for (let x = 0; x < W; x++) {
+        const spiky = Math.abs(Math.sin(x * sd[0] + t * 23)) * Math.abs(Math.sin(x * sd[1] * 0.6 - t * 9)) + 0.35 * Math.abs(Math.sin(x * sd[2] * 2.1 + t * 31));
+        const taper = 1 - Math.pow(Math.abs(x - 8) / 9.5, 2);
+        const h = Math.min(3, env * spiky * taper * 4.2);
+        for (let y = 0; y < H; y++) {
+          const d = Math.abs(y - 3);
+          if (d > 0 && d <= h) g[y][x] = 1 - 0.18 * (d - 1);
+          else if (d > 0 && d - h < 0.6) g[y][x] = 0.2;
+        }
+        if (h >= 0.5) g[3][x] = 1;
+      }
+      yield [g, 1 / FPS];
+    }
+  }
+  function* vEq(sec = 4) {
+    const bars = Array(W).fill(0).map(() => Math.random() * 7);
+    for (let fr = 0; fr < sec * FPS; fr++) {
+      const g = blank();
+      for (let x = 0; x < W; x += 2) {
+        bars[x] = bars[x] * .55 + Math.pow(Math.random(), 1.5) * 7 * .45;
+        for (let k = 0; k < Math.round(bars[x]); k++) g[H - 1 - k][x] = .35 + .65 * (k + 1) / 7;
+      }
+      yield [g, 1 / FPS];
+    }
+  }
+  function* vHeart(sec = 4) {
+    const beat = [3, 3, 3, 2, 3, 3, 4, 0, 6, 3, 3, 2, 2, 3], period = Math.max(beat.length, Math.floor(FPS * 60 / 70));
+    const line = [];
+    for (let fr = 0; fr < sec * FPS; fr++) {
+      const i = fr % period; line.push(i < beat.length ? beat[i] : 3);
+      const rec = line.slice(-W), g = blank();
+      rec.forEach((y, x) => {
+        const xx = W - rec.length + x, b = Math.max(.15, 1 - (rec.length - 1 - x) / W);
+        g[y][xx] = b;
+        if (x && Math.abs(rec[x - 1] - y) > 1)
+          for (let yy = Math.min(rec[x - 1], y); yy < Math.max(rec[x - 1], y); yy++) g[yy][xx] = Math.max(g[yy][xx], b * .8);
+      });
+      yield [g, 1 / FPS];
+    }
+  }
+  function* vRain(sec = 4, k = .7) {
+    let drops = [];
+    for (let fr = 0; fr < sec * FPS; fr++) {
+      if (Math.random() < k) drops.push([Math.floor(Math.random() * W), 0, .5 + Math.random() * .5]);
+      const g = blank();
+      for (const d of drops) {
+        d[1] += .45; const y = Math.floor(d[1]);
+        if (y < H) { g[y][d[0]] = d[2]; if (y > 0) g[y - 1][d[0]] = Math.max(g[y - 1][d[0]], d[2] * .3); }
+      }
+      drops = drops.filter(d => d[1] < H + 1);
+      yield [g, 1 / FPS];
+    }
+  }
+  function* vGraph(vals, sec = 3) {
+    const lo = Math.min(...vals), hi = Math.max(...vals), g = blank();
+    vals.forEach((v, i) => { const h = 1 + Math.round((v - lo) / ((hi - lo) || 1) * (H - 1)); for (let k = 0; k < h; k++) g[H - 1 - k][i] = .3 + .7 * (k + 1) / H; });
+    for (let x = 1; x <= W; x++) yield [g.map(r => r.map((v, c) => c < x ? v : 0)), .03];
+    yield [g, sec];
+  }
+  function* vStatic(g, sec = 3) { yield [g, sec]; }
+  function cols(text) {
+    const out = [];
+    for (const ch of text.toUpperCase()) {
+      const g = FONT5[ch] || FONT5['?'];
+      for (let x = 0; x < g[0].length; x++) out.push(g.map(r => r[x] === '#' ? 1 : 0));
+      out.push(Array(H).fill(0));
+    }
+    return out;
+  }
+  function* vScroll(text) {
+    const pad = Array(W).fill(0).map(() => Array(H).fill(0));
+    const c = [...pad, ...cols(text), ...pad];
+    for (let x = 0; x <= c.length - W; x++) {
+      const win = c.slice(x, x + W);
+      yield [Array.from({ length: H }, (_, y) => win.map(col => col[y])), 1 / settings.speed];
+    }
+  }
+  function* vFlash() { for (let i = 0; i < 2; i++) { yield [blank(1), .1]; yield [blank(0), .1]; } }
+  function* chain(...gens) { for (const g of gens) yield* g; }
+  const TEMPS = [12, 12, 13, 14, 14, 13, 12, 11, 10, 9, 9, 8, 8, 7, 7, 8, 9];
+
+  // ── playlist (example) ──
+  const PLAYLIST = [
+    { kind: 'clock', name: 'Clock', desc: 'HH:MM, colon blinking', run: () => vClock(4) },
+    { kind: 'weather', name: 'Weather now', desc: 'Icon + temperature from Open-Meteo', run: () => vStatic(iconText('rain', '12°'), 3) },
+    { kind: 'rain', name: 'Rain chance', desc: 'Drops, heavier as the chance rises (80% today)', run: () => vRain(3, .75) },
+    { kind: 'graph', name: 'Next 17 hours', desc: 'Temperature bars, one per hour', run: () => vGraph(TEMPS, 2.5) },
+    { kind: 'bins', name: 'Bins', desc: 'Night before collection: icon, day, then which bins', when: '18:00–23:59', run: () => chain(vStatic(iconText('bin', 'TUE'), 3), vScroll('GREY + GREEN')) },
+    { kind: 'docker', name: 'Containers', desc: 'Frown and name any stopped container; silent when all are up', run: () => chain(vFrown(), vScroll('KAVITA DOWN')) },
+    { kind: 'unraid', name: 'Unraid', desc: 'Heartbeat while the server answers', run: () => vHeart(3.5) },
+    { kind: 'plex', name: 'Plex', desc: 'Equaliser and title while something is playing', run: () => chain(vEq(3), vScroll('BLUEY')) },
+    { kind: 'countdown', name: 'Halloween', desc: 'Days to go, then the event name', run: () => chain(vStatic(sprite(small('9D')), 2.5), vScroll('TO HALLOWEEN')) },
+    { kind: 'animation', name: 'Yawn', desc: 'Yawns and fades before the screen goes off', when: '22:25–22:30', run: () => vYawn() },
+  ];
+  const FUN = [vTeeth, vSmile, vTongue];
+
+  const ACTS = [
+    ['Teeth', 'Chatter and bite', vTeeth], ['Tongue', 'Sticks it out', vTongue],
+    ['Talk', 'Waveform', () => vWave(3)], ['Smile', 'Happy', vSmile],
+    ['Surprised', 'Big O', vSurprised], ['Frown', 'Grumpy', vFrown],
+    ['Yawn', 'Sleepy fade', vYawn], ['Music', 'Equaliser', () => vEq(3)],
+  ];
+
+  // ── LED rendering into the SVG mouth ──
+  const NS = 'http://www.w3.org/2000/svg';
+  const ledLayer = document.getElementById('ledLayer'), glowLayer = document.getElementById('glowLayer');
+  const leds = [], glows = [];
+  const X0 = 165, Y0 = 249, P = 16.25, R = 5.4;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const cx = X0 + x * P + P / 2 - 1, cy = Y0 + y * P + P / 2 - 3;
+    const gl = document.createElementNS(NS, 'circle'); gl.setAttribute('cx', cx); gl.setAttribute('cy', cy); gl.setAttribute('r', R + 3); gl.setAttribute('opacity', 0);
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', R);
+    glowLayer.appendChild(gl); ledLayer.appendChild(c); glows.push(gl); leds.push(c);
+  }
+  const TINT = { bot: { on: [255, 179, 56], off: [74, 28, 13], win: '#2a0f07' }, white: { on: [248, 248, 255], off: [44, 44, 50], win: '#151619' } };
+  const mix = (a, b, v) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * v)).join(',')})`;
+  function render(g) {
+    const t = TINT[settings.tint], onCss = mix(t.on, t.on, 1);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = Math.max(0, Math.min(1, g[y][x])) * settings.bright, i = y * W + x;
+      leds[i].setAttribute('fill', mix(t.off, t.on, v));
+      glows[i].setAttribute('fill', onCss);
+      glows[i].setAttribute('opacity', (v * .7).toFixed(2));
+    }
+  }
+
+  // ── gear eyes (etched rings) ──
+  const eyes = document.getElementById('eyes');
+  for (const cx of [212, 388]) {
+    const cy = 172;
+    for (let k = 0; k < 18; k++) {
+      const a = k / 18 * Math.PI * 2, r1 = 34, r2 = 44;
+      const l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', cx + Math.cos(a) * r1); l.setAttribute('y1', cy + Math.sin(a) * r1);
+      l.setAttribute('x2', cx + Math.cos(a) * r2); l.setAttribute('y2', cy + Math.sin(a) * r2);
+      eyes.appendChild(l);
+    }
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', 25); eyes.appendChild(c);
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', `M${cx + 12} ${cy - 8} A14 14 0 1 0 ${cx + 12} ${cy + 8} M${cx - 2} ${cy} H${cx + 14}`);
+    p.setAttribute('stroke-width', '5'); eyes.appendChild(p);
+  }
+
+  // ── player ──
+  let idx = 0, gen = null, timer = null, paused = false, label = '', played = 0, interrupt = null;
+  const nowWhat = document.getElementById('nowWhat');
+  function setNow(text, sub) { nowWhat.innerHTML = ''; nowWhat.append(text); if (sub) { const s = document.createElement('small'); s.textContent = sub; nowWhat.append(s); } }
+  function startItem(i) {
+    idx = (i + PLAYLIST.length) % PLAYLIST.length;
+    const it = PLAYLIST[idx];
+    gen = it.run(); setNow(it.name, it.kind);
+    document.querySelectorAll('.pl li').forEach((li, k) => li.classList.toggle('on', k === idx));
+  }
+  function step() {
+    clearTimeout(timer);
+    if (paused) return;
+    let r = gen.next();
+    while (r.done) {
+      if (interrupt) { gen = interrupt; interrupt = null; }
+      else if (settings.mood > 0 && label !== 'fun' && ++played % settings.mood === 0) {
+        gen = FUN[Math.floor(Math.random() * FUN.length)](); label = 'fun'; setNow('Fun break', 'animation');
+      } else { label = ''; startItem(idx + 1); }
+      r = gen.next();
+    }
+    render(r.value[0]);
+    timer = setTimeout(step, r.value[1] * 1000);
+  }
+  function play(g, name, sub) {
+    gen = g; label = 'fun'; setNow(name, sub); paused = false; updatePause(); step();
+  }
+
+  // playlist UI
+  const ul = document.getElementById('playlist');
+  PLAYLIST.forEach((it, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="idx">${i + 1}</span><div class="t"><b></b><div></div></div><div class="meta"></div>`;
+    li.querySelector('b').textContent = it.name;
+    li.querySelector('.t div').textContent = it.desc;
+    const meta = li.querySelector('.meta');
+    if (it.when) { const w = document.createElement('span'); w.className = 'when'; w.textContent = it.when; meta.append(w); }
+    const k = document.createElement('span'); k.className = 'kind'; k.textContent = it.kind; meta.append(k);
+    li.tabIndex = 0;
+    const go = () => { label = ''; startItem(i); paused = false; updatePause(); step(); };
+    li.addEventListener('click', go);
+    li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    ul.append(li);
+  });
+
+  // action buttons with tiny animated previews
+  const acts = document.getElementById('acts');
+  const thumbs = [];
+  ACTS.forEach(([name, desc, fn]) => {
+    const b = document.createElement('button'); b.className = 'act';
+    const cv = document.createElement('canvas'); cv.width = 68; cv.height = 28;
+    const s = document.createElement('span'); s.textContent = name;
+    const em = document.createElement('em'); em.textContent = desc;
+    b.append(cv, s, em);
+    b.addEventListener('click', () => play(fn(), name, 'on demand'));
+    acts.append(b);
+    thumbs.push({ cv, fn, gen: fn(), wait: 0 });
+  });
+  function drawThumb(t) {
+    const ctx = t.cv.getContext('2d'), tint = TINT[settings.tint];
+    let r = t.gen.next(); if (r.done) { t.gen = t.fn(); r = t.gen.next(); }
+    const g = r.value[0];
+    ctx.fillStyle = tint.win; ctx.fillRect(0, 0, 68, 28);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      ctx.fillStyle = mix(tint.off, tint.on, Math.max(0, Math.min(1, g[y][x])));
+      ctx.fillRect(x * 4, y * 4, 3, 3);
+    }
+    return r.value[1];
+  }
+  thumbs.forEach(t => { const loop = () => { const s = drawThumb(t); setTimeout(loop, Math.max(50, s * 1000)); }; loop(); });
+
+  // transport
+  const pauseBtn = document.getElementById('pause');
+  function updatePause() { pauseBtn.textContent = paused ? '▶︎' : '❚❚'; pauseBtn.setAttribute('aria-label', paused ? 'Resume' : 'Pause'); }
+  pauseBtn.addEventListener('click', () => { paused = !paused; updatePause(); if (!paused) step(); });
+  document.getElementById('next').addEventListener('click', () => { label = ''; startItem(idx + 1); paused = false; updatePause(); step(); });
+  document.getElementById('prev').addEventListener('click', () => { label = ''; startItem(idx - 1); paused = false; updatePause(); step(); });
+
+  // say something
+  const msg = document.getElementById('msg');
+  function say(text) {
+    text = (text || '').trim(); if (!text) { msg.focus(); return; }
+    play(chain(vFlash(), vSurprised(), vWave(2.5), vScroll(text)), 'Message', `repeats for ${document.getElementById('mins').value} min`);
+    log(`Message on the mouth: "${text.toUpperCase()}"`);
+  }
+  document.getElementById('sayBtn').addEventListener('click', () => say(msg.value));
+  msg.addEventListener('keydown', e => { if (e.key === 'Enter') say(msg.value); });
+  const presets = document.getElementById('presets');
+  ['Dinner is ready!', 'Bedtime', 'Shoes on', 'Welcome home'].forEach(p => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.toUpperCase();
+    b.addEventListener('click', () => { msg.value = p; say(p); });
+    presets.append(b);
+  });
+
+  // settings
+  const bright = document.getElementById('bright'), speed = document.getElementById('speed');
+  bright.addEventListener('input', () => { settings.bright = bright.value / 100; document.getElementById('brightOut').textContent = bright.value + '%'; });
+  speed.addEventListener('input', () => { settings.speed = +speed.value; document.getElementById('speedOut').textContent = speed.value + ' col/s'; });
+  document.getElementById('mood').addEventListener('change', e => { settings.mood = +e.target.value; });
+  const tb = document.getElementById('tintBot'), tw = document.getElementById('tintWhite');
+  function setTint(t) {
+    settings.tint = t; tb.setAttribute('aria-pressed', t === 'bot'); tw.setAttribute('aria-pressed', t === 'white');
+    document.querySelectorAll('#bot rect[x="156"][y="238"]')[0].setAttribute('fill', TINT[t].win);
+  }
+  tb.addEventListener('click', () => setTint('bot')); tw.addEventListener('click', () => setTint('white'));
+
+  // maintenance
+  const logEl = document.getElementById('log');
+  function log(text) { const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); logEl.textContent = `${t}  ${text}`; }
+  document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => log(b.dataset.act)));
+  document.querySelectorAll('[data-confirm]').forEach(b => {
+    const orig = b.textContent; let to;
+    b.addEventListener('click', () => {
+      if (b.classList.contains('armed')) { b.classList.remove('armed'); b.textContent = orig; clearTimeout(to); log(b.dataset.confirm + ' (prototype: nothing happened)'); return; }
+      b.classList.add('armed'); b.textContent = `Confirm ${orig.toLowerCase()}?`;
+      to = setTimeout(() => { b.classList.remove('armed'); b.textContent = orig; }, 4000);
+    });
+  });
+
+  startItem(0); step();
+})();
+</script>

@@ -1,0 +1,58 @@
+# HOME - the everyday rotation for a kitchen or hallway.
+# Pages show top to bottom, then repeat. Pages with nothing to say are skipped
+# (no birthdays soon, no Plex streams, every container up).
+#
+# Line markup:  ^centre   >right   @right in accent colour   LEFT|RIGHT
+# Tokens:       {time} {weekday} {wd} {day} {month} {mon} {date} {year}
+# Any page:     hold: 12   when: {days: [mon, tue], hours: "06:00-09:00"}
+
+pages:
+  - type: text                  # morning hello on school/work days
+    when: {days: [mon, tue, wed, thu, fri], hours: "06:00-09:00"}
+    lines: ["^GOOD MORNING", "", "^{weekday}", "^{day} {month}"]
+
+  - type: clock
+    hold: 10
+
+  - type: weather
+    show: today                 # today | tomorrow | both
+
+  - type: weather               # tomorrow's forecast only in the evening
+    show: tomorrow
+    when: {hours: "17:00-23:59"}
+
+  - type: bins                  # only the day before and on collection day
+    within_days: 1
+    hold: 10
+
+  - type: homeassistant         # check entity IDs in HA > Developer tools > States
+    lines:
+      - "^HOUSE"
+      - "INSIDE|{{ states('sensor.nest_thermostat_current_temperature') | float(0) | round(1) }}°"
+      - "HEATING|{{ state_attr('climate.nest_thermostat', 'temperature') }}°"
+      - "{{ 'FRONT DOOR|MOTION' if is_state('binary_sensor.front_door_motion', 'on') else 'FRONT DOOR|QUIET' }}"
+
+  - type: birthdays
+    within_days: 14
+
+  - type: countdown
+    within_days: 60
+
+  - type: weekday               # what's on today
+    header: "^TODAY"
+    days:
+      mon: ["SWIMMING|5PM"]
+      wed: ["FOOTBALL|6PM"]
+      fri: ["PIZZA NIGHT!"]
+      sat: ["PARKRUN|9AM"]
+
+  - type: docker                # silent unless something on Unraid is down
+    mode: problems
+    quiet_when_ok: true
+
+  - type: plex                  # silent unless someone is streaming
+    skip_if_idle: true
+
+  - type: text
+    when: {hours: "21:00-23:00"}
+    lines: ["^GOOD NIGHT", "", "^SLEEP WELL"]

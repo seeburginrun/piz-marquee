@@ -1,0 +1,37 @@
+# KITCHEN - busy family rotation with house info from Home Assistant.
+
+pages:
+  - type: clock
+
+  - type: weather
+    show: now
+    describe: true           # also scroll "LIGHT RAIN" etc.
+
+  - type: bins
+    within_days: 1
+
+  - type: homeassistant      # the mouth reacts to the house: frown if it's cold inside
+    lines:
+      - "INSIDE {{ states('sensor.nest_thermostat_current_temperature') | float(0) | round(1) }}°"
+    mood: "{{ 'frown' if states('sensor.nest_thermostat_current_temperature') | float(20) < 17 else 'smile' }}"
+
+  - type: homeassistant      # only says something when a door is left open
+    lines:
+      - "{{ 'FRONT DOOR OPEN!' if is_state('binary_sensor.front_door', 'on') else '' }}"
+    mood: "{{ 'surprised' if is_state('binary_sensor.front_door', 'on') else '' }}"
+
+  - type: weekday
+    days:
+      mon: ["SWIMMING 5PM", "PE KIT"]
+      wed: "FOOTBALL 6PM"
+      fri: "PIZZA NIGHT!"
+
+  - type: weekday
+    day: tomorrow
+    when: {hours: "18:00-21:00"}
+    days:
+      mon: "PE KIT"
+      wed: "FOOTBALL BOOTS"
+
+  - type: countdown
+  - type: plex
