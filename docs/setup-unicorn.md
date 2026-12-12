@@ -32,7 +32,9 @@ sudo apt update && sudo apt full-upgrade -y && sudo reboot
 
 ## 3. Install
 
-Copy `unicorn.zip` across and run the installer (it already knows it's for the Unicorn HAT HD):
+Download `unicorn.zip` from the [latest release](https://github.com/seeburginrun/piz-marquee/releases/latest),
+copy it across and run the installer (it already knows it's for the Unicorn HAT HD). A zip install
+can't use the **Update** button, which needs a git clone: to update, install a newer zip the same way.
 
 ```bash
 scp -i ~/.ssh/id_ed25519 unicorn.zip pi@unicorn.local:~/

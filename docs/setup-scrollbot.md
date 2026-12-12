@@ -52,7 +52,9 @@ An upgrade on a Zero takes a while. Let it finish; don't pull the power.
 
 ## 3. Install
 
-Copy `scrollbot.zip` across and run the installer (it already knows it's for the Scroll Bot):
+Download `scrollbot.zip` from the [latest release](https://github.com/seeburginrun/piz-marquee/releases/latest),
+copy it across and run the installer (it already knows it's for the Scroll Bot). A zip install
+can't use the **Update** button, which needs a git clone: to update, install a newer zip the same way.
 
 ```bash
 scp -i ~/.ssh/id_ed25519 scrollbot.zip pi@scrollbot.local:~/

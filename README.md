@@ -230,7 +230,8 @@ own computer, download it from the pinned commit in `install.sh`.
 scripts/build-packages.sh   # writes dist/splitflap.zip, dist/scrollbot.zip and dist/unicorn.zip
 ```
 
-Each package holds the full code, a `DEVICE` file so `install.sh` needs no option, the device's
+GitHub Actions builds them for each version tag and attaches them to the release. Each package
+holds the full code, a `DEVICE` file so `install.sh` needs no option, the device's
 guide as its README, the other guides in `docs/`, and the device's simulator.
 
 ## Security

@@ -1,0 +1,25 @@
+# Builds the device packages and attaches them to the release, on a version tag (v*) or by hand.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the packages to, such as v2.0.0
+        required: true
+permissions:
+  contents: write
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - run: bash scripts/build-packages.sh
+      - run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "piz-marquee ${TAG#v}" --notes ""
+      - run: gh release upload "$TAG" dist/splitflap.zip dist/scrollbot.zip dist/unicorn.zip --clobber

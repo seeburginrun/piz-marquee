@@ -16,7 +16,7 @@ build() {
   local name=$1 device=$2 guide=$3 sim=${4:-}
   local d="$WORK/$name"
   mkdir -p "$d"
-  ( cd "$REPO" && tar cf - --exclude=.git --exclude=dist --exclude=docs --exclude=tools \
+  ( cd "$REPO" && tar cf - --exclude=.git --exclude=.github --exclude=dist --exclude=docs --exclude=tools \
       --exclude=scripts --exclude=config --exclude=venv --exclude=__pycache__ \
       --exclude=README.md --exclude=app/static/vendor/solari.js . ) | ( cd "$d" && tar xf - )
   echo "$device" > "$d/DEVICE"
@@ -25,7 +25,6 @@ build() {
   for g in setup-splitflap.md setup-scrollbot.md setup-unicorn.md vmware.md hardware.md troubleshooting.md; do
     [ "$g" = "$guide" ] || cp "$REPO/docs/$g" "$d/docs/$g"
   done
-  cp -r "$REPO/docs/images" "$d/docs/images"
   # links in the device README now point into docs/
   sed -i 's#](vmware.md)#](docs/vmware.md)#g; s#](setup-\([a-z]*\)\.md)#](docs/setup-\1.md)#g;
           s#](troubleshooting.md#](docs/troubleshooting.md#g; s#see setup-splitflap.md#see docs/setup-splitflap.md#g' "$d/README.md"
