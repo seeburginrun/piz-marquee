@@ -35,7 +35,7 @@ STATIC = BASE / "static"
 PASSWORD_FILE = CONFIG / ".admin_password"
 TOKENS_FILE = CONFIG / ".api_tokens"
 MAINT = os.environ.get("MARQUEE_MAINT", "/usr/local/sbin/pi-marquee-maint")
-DEVICE = os.environ.get("MARQUEE_DEVICE", "board")       # board (7" screen) | scroll (Scroll Bot) | unicorn (Unicorn HAT HD) | picade (RetroPie)
+DEVICE = os.environ.get("MARQUEE_DEVICE", "board")       # board (7" screen) | scroll (Scroll Bot) | unicorn (Unicorn HAT HD)
 LED_SHM = os.environ.get("MARQUEE_LEDS", "/dev/shm/pi-marquee-unicorn.leds")
 VERSION = (ROOT / "VERSION").read_text().strip() if (ROOT / "VERSION").exists() else "dev"
 
@@ -419,12 +419,6 @@ def same_site_only():
         abort(403, "cross-site request refused")
 
 
-if DEVICE == "picade":
-    import picade
-    picade.init(CONFIG, MAINT, admin, token_scopes)
-    app.register_blueprint(picade.bp)
-
-
 # ── pages and static ─────────────────────────────────────
 
 @app.get("/")
@@ -441,8 +435,7 @@ def board_page():
 @app.get("/admin")
 @need_auth()
 def admin_page():
-    page = {"scroll": "scroll-admin.html", "unicorn": "unicorn-admin.html",
-            "picade": "picade-admin.html"}.get(DEVICE, "admin.html")
+    page = {"scroll": "scroll-admin.html", "unicorn": "unicorn-admin.html"}.get(DEVICE, "admin.html")
     return send_from_directory(STATIC, page)
 
 
@@ -714,10 +707,9 @@ def system_status():
     temp = _read("/sys/class/thermal/thermal_zone0/temp")
     osrel = dict(l.split("=", 1) for l in _read("/etc/os-release").splitlines() if "=" in l)
     throttled = _run(["vcgencmd", "get_throttled"]) if shutil.which("vcgencmd") else "n/a"
-    display_unit = {"scroll": "pi-marquee-scroll", "unicorn": "pi-marquee-unicorn",
-                    "picade": None}.get(DEVICE, "pi-marquee-kiosk")    # the Picade's display is EmulationStation
+    display_unit = {"scroll": "pi-marquee-scroll", "unicorn": "pi-marquee-unicorn"}.get(DEVICE, "pi-marquee-kiosk")
     services = {u: (_run(["systemctl", "is-active", u]).splitlines() or ["unknown"])[0][:16]
-                for u in ("pi-marquee-web", display_unit, "ssh") if u}
+                for u in ("pi-marquee-web", display_unit, "ssh")}
     wifi = None
     for line in _read("/proc/net/wireless").splitlines()[2:]:
         parts = line.split()
@@ -774,14 +766,14 @@ def api_action():
         save_settings(s)
         BOARD.wake.set()
         return jsonify(ok=True, output="LEDs off." if s["screen"]["off"] else "LEDs on.")
-    if action in ("screen-on", "screen-off") and DEVICE != "picade":
+    if action in ("screen-on", "screen-off"):
         ok = Backlight.power(action == "screen-on", load_settings()["screen"].get("brightness", 80))
         return jsonify(ok=ok, output="done" if ok else "no backlight device found")
     if action == "refresh-data":
         BOARD.cache.clear()
         BOARD.wake.set()
         return jsonify(ok=True, output="Cached data cleared; refreshing now.")
-    if action not in ACTIONS and not (DEVICE == "picade" and action in ("screen-on", "screen-off")):
+    if action not in ACTIONS:
         abort(400, "unknown action")
     # Privileged steps go through a single root-owned helper allowed in sudoers.
     try:
@@ -805,16 +797,11 @@ def api_logs():
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    if DEVICE == "picade":      # the Picade has no board to drive; it watches its buttons instead
-        picade.start_button_watch()
-    else:
-        threading.Thread(target=BOARD.loop, daemon=True).start()
+    threading.Thread(target=BOARD.loop, daemon=True).start()
     from waitress import serve
     port = int(os.environ.get("MARQUEE_PORT", "8080"))
     log.info("piz-marquee %s (%s) on port %s, config in %s", VERSION, DEVICE, port, CONFIG)
-    # ROM uploads (disc images) can be several GB; other devices keep waitress's 1 GB cap
-    body = 8 * 1024**3 if DEVICE == "picade" else 1024**3
-    serve(app, host="0.0.0.0", port=port, threads=8, max_request_body_size=body)
+    serve(app, host="0.0.0.0", port=port, threads=8)
 
 
 if __name__ == "__main__":

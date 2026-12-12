@@ -12,7 +12,3 @@ MARQUEE_URL=http://127.0.0.1:8080/board
 # VM only: if Cage shows a black screen or no cursor, uncomment these
 #WLR_RENDERER=pixman
 #WLR_NO_HARDWARE_CURSORS=1
-
-# Picade only: Pi backups address, so updates make a lite backup first (blank = no backup step)
-#PICADE_PIBACKUP_URL=http://192.168.1.10:8750
-#PICADE_PIBACKUP_NAME=picade

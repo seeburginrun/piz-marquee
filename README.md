@@ -6,7 +6,8 @@
 
 piz-marquee runs small home displays on Raspberry Pis. Each Pi gets a web admin page where you pick
 what it shows, send it a message and look after it: logs, restarts, updates, reboot and shutdown.
-One codebase drives four devices, and you pick the device when you install.
+One codebase drives three devices, and you pick the device when you install. The Picade's admin
+page is now its own project, [picadmin](https://github.com/seeburginrun/picadmin).
 
 ![The split-flap board showing the weather](docs/board.png)
 
@@ -21,7 +22,6 @@ One codebase drives four devices, and you pick the device when you install.
 | Split-flap board | Pi 4 and the official 7" Touch Display (or Touch Display 2) | A split-flap board, like a station departures board: clock, weather, bins, countdowns, birthdays, Home Assistant, Unraid, Docker and Plex | `--display=v1` (default) or `--display=td2` |
 | Scroll Bot | Pimoroni Scroll Bot (Pi Zero W and Scroll pHAT HD, 17 × 7 white LEDs) | A robot's mouth that talks, smiles and frowns, with icons, graphs and scrolling text | `--display=scroll` |
 | Unicorn HD | Pi 3 and the Pimoroni Unicorn HAT HD (16 × 16 colour LEDs) | Status colours, a clock and lighting effects such as plasma, fire and candle | `--display=unicorn` |
-| Picade | Pimoroni Picade running RetroPie | No display of its own: the admin page manages sound, buttons, ROMs, EmulationStation and updates | `--display=picade` |
 
 ## Built with
 
@@ -60,7 +60,6 @@ cat ~/.ssh/id_ed25519.pub        # you paste this line into Imager in the next s
    | Split-flap board | Raspberry Pi 4 | Raspberry Pi OS (other) > Raspberry Pi OS Lite (64-bit) | `splitflap` |
    | Scroll Bot | Raspberry Pi Zero | Raspberry Pi OS (other) > Raspberry Pi OS Lite (32-bit). The Zero W can't run 64-bit | `scrollbot` |
    | Unicorn HD | Raspberry Pi 3 | Raspberry Pi OS (other) > Raspberry Pi OS Lite (64-bit) | `unicorn` |
-   | Picade | Your Pi | Emulation and game OS > RetroPie | `picade` |
 
 2. Choose your SD card, then go through Imager's customisation settings (OS customisation).
 3. Set the hostname, the username `pi` and a password. You need the password for `sudo`.
@@ -70,10 +69,6 @@ cat ~/.ssh/id_ed25519.pub        # you paste this line into Imager in the next s
 6. On the **Services** tab, turn on SSH with **Allow public-key authentication only**, and paste
    your public key.
 7. Write the card, put it in the Pi and power it on. The first boot takes 2 to 5 minutes.
-
-For the Picade, RetroPie ignores some of these settings. If SSH doesn't answer, connect a keyboard,
-press F4 to leave EmulationStation, turn on SSH with `sudo raspi-config` (**Interface Options >
-SSH**), then copy your key across with `ssh-copy-id pi@picade.local`.
 
 ### 3. Connect and update the Pi
 
@@ -104,7 +99,6 @@ sudo bash install.sh                    # split-flap board, original 7" display
 sudo bash install.sh --display=td2      # split-flap board, Touch Display 2
 sudo bash install.sh --display=scroll   # Scroll Bot
 sudo bash install.sh --display=unicorn  # Unicorn HAT HD
-sudo bash install.sh --display=picade   # Picade
 ```
 
 The installer installs what the device needs, copies piz-marquee to `/opt/pi-marquee`, sets up its
@@ -132,7 +126,6 @@ About 20 seconds after the Pi starts (longer on a Zero), you see:
 | Split-flap board | The board, full screen. If it's upside down, set `MARQUEE_ROTATE=180` in `/etc/default/pi-marquee` and run `sudo systemctl restart pi-marquee-kiosk` |
 | Scroll Bot | A dim line on the mouth, then the playlist. `i2cdetect -y 1` should show `74` |
 | Unicorn HD | The clock on the LEDs |
-| Picade | EmulationStation, as before |
 
 If nothing appears, see [Troubleshooting](docs/troubleshooting.md) and the device's logs:
 `journalctl -u pi-marquee-web -b`.
@@ -224,7 +217,7 @@ python3 bin/scrollbot.py --terminal             # the Scroll Bot's mouth in the 
 python3 tools/unicorn_sim.py                    # the Unicorn HAT HD in the terminal, no server
 ```
 
-Set `MARQUEE_DEVICE=scroll`, `unicorn` or `picade` to run another device's admin page, with that
+Set `MARQUEE_DEVICE=scroll` or `unicorn` to run another device's admin page, with that
 device's folder from `config.example/` copied into `config/`. You need Python 3 with Flask,
 Waitress and PyYAML, plus Pillow for the Unicorn HD. Run the tests with `python3 -m pytest`.
 

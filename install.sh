@@ -6,7 +6,6 @@
 #   --display=td2    Touch Display 2 (720x1280 portrait; adds its overlay, rotates 90)
 #   --display=scroll Pimoroni Scroll Bot / Scroll pHAT HD (Pi Zero W, 32-bit OS; no browser)
 #   --display=unicorn Pimoroni Unicorn HAT HD 16x16 status and effects (Pi 3 or later; no browser)
-#   --display=picade Picade running RetroPie: ROMs, volume and updates page (run as the RetroPie user; no browser)
 #   --no-password   skip the admin password prompt (set later with sudo pi-marquee-passwd)
 #   --no-ssh-lock   leave SSH password login enabled
 set -euo pipefail
@@ -29,6 +28,7 @@ for arg in "$@"; do
   esac
 done
 
+[ "$DISPLAY_KIND" = picade ] && { echo "The Picade page is now its own project, picadmin: https://github.com/seeburginrun/picadmin"; exit 2; }
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo: sudo ./install.sh"; exit 1; }
 USER_NAME="${SUDO_USER:-}"
 [ -n "$USER_NAME" ] && [ "$USER_NAME" != root ] || { echo "Run as your normal user with sudo, not as root."; exit 1; }
@@ -36,24 +36,18 @@ USER_HOME=$(getent passwd "$USER_NAME" | cut -d: -f6)
 
 step() { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
 
-SCROLL=0; UNICORN=0; PICADE=0
+SCROLL=0; UNICORN=0
 [ "$DISPLAY_KIND" = scroll ] && SCROLL=1
 [ "$DISPLAY_KIND" = unicorn ] && { UNICORN=1; SCROLL=1; }   # shares the scroll path (no browser)
-[ "$DISPLAY_KIND" = picade ] && { PICADE=1; SCROLL=1; }     # no browser either; its own branches below
 case "$DISPLAY_KIND" in
   scroll)  PRODUCT="Scroll Bot" ;;
   unicorn) PRODUCT="Unicorn HAT HD" ;;
-  picade)  PRODUCT="Picade (RetroPie)" ;;
   *)       PRODUCT="Split-flap board (7\" screen)" ;;
 esac
 step "Installing for: $PRODUCT"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-if [ "$PICADE" = 1 ]; then
-  step "Installing packages (python, ALSA tools; no browser needed)"
-  apt-get install -y -q --no-install-recommends \
-    python3 python3-flask python3-waitress python3-yaml alsa-utils curl git rsync ca-certificates
-elif [ "$UNICORN" = 1 ]; then
+if [ "$UNICORN" = 1 ]; then
   step "Installing packages (python, SPI; no browser needed)"
   apt-get install -y -q --no-install-recommends \
     python3 python3-flask python3-waitress python3-yaml python3-numpy python3-spidev python3-pil python3-venv \
@@ -115,9 +109,7 @@ if [ ! -d "$APP/config" ]; then
   step "Creating config from the examples"
   mkdir -p "$APP/config"
   cp "$APP/config.example/sources.yaml" "$APP/config/"
-  if [ "$PICADE" = 1 ]; then
-    cp -r "$APP/config.example/picade/." "$APP/config/"
-  elif [ "$UNICORN" = 1 ]; then
+  if [ "$UNICORN" = 1 ]; then
     cp -r "$APP/config.example/unicorn/." "$APP/config/"
   elif [ "$SCROLL" = 1 ]; then
     cp -r "$APP/config.example/scroll/." "$APP/config/"
@@ -136,10 +128,7 @@ install -m 0755 -o root -g root "$APP/bin/pi-marquee-passwd" /usr/local/bin/pi-m
 install -m 0755 -o root -g root "$APP/bin/pi-marquee-token" /usr/local/bin/pi-marquee-token
 [ -f /etc/default/pi-marquee ] || install -m 0644 "$APP/system/default-pi-marquee" /etc/default/pi-marquee
 sed -i '/^MARQUEE_DEVICE=/d' /etc/default/pi-marquee
-if [ "$PICADE" = 1 ]; then
-  echo "MARQUEE_DEVICE=picade" >> /etc/default/pi-marquee
-  UNITS="pi-marquee-web"
-elif [ "$UNICORN" = 1 ]; then
+if [ "$UNICORN" = 1 ]; then
   echo "MARQUEE_DEVICE=unicorn" >> /etc/default/pi-marquee
   UNITS="pi-marquee-web pi-marquee-unicorn"
 elif [ "$SCROLL" = 1 ]; then
@@ -165,12 +154,7 @@ visudo -cf "$SUDOERS.tmp" >/dev/null && mv "$SUDOERS.tmp" "$SUDOERS"
 CFGTXT=/boot/firmware/config.txt
 [ -f "$CFGTXT" ] || CFGTXT=/boot/config.txt
 NEED_REBOOT=0
-if [ "$PICADE" = 1 ]; then
-  step "Picade: sound, saves folder and EmulationStation volume"
-  usermod -aG audio "$USER_NAME"
-  install -m 0755 -o root -g root "$APP/bin/picade-setup" /usr/local/sbin/picade-setup
-  /usr/local/sbin/picade-setup "$USER_NAME" || echo "Picade setup didn't finish; run it again later: sudo picade-setup $USER_NAME"
-elif [ "$UNICORN" = 1 ]; then
+if [ "$UNICORN" = 1 ]; then
   step "Unicorn HAT HD: SPI and the Pimoroni library"
   for g in spi gpio; do getent group "$g" >/dev/null || groupadd -r "$g"; usermod -aG "$g" "$USER_NAME"; done
   if [ -f "$CFGTXT" ] && ! grep -q '^dtparam=spi=on' "$CFGTXT"; then
@@ -232,9 +216,7 @@ fi
 step "Starting services: $UNITS"
 systemctl daemon-reload
 systemctl restart systemd-journald || true
-if [ "$PICADE" = 1 ]; then
-  :   # RetroPie starts EmulationStation from its own console autologin; leave the boot target alone
-elif [ "$SCROLL" = 1 ]; then
+if [ "$SCROLL" = 1 ]; then
   systemctl set-default multi-user.target >/dev/null
 else
   systemctl set-default graphical.target >/dev/null
@@ -243,16 +225,7 @@ systemctl enable $UNITS >/dev/null
 for unit in $UNITS; do systemctl restart "$unit"; done
 
 IP=$(hostname -I | awk '{print $1}')
-if [ "$PICADE" = 1 ]; then
-cat <<EOF
-
-  Picade page is installed.
-  Admin page:  http://$IP:8080/admin   (or http://$(hostname).local:8080/admin)
-  Logs:        journalctl -u pi-marquee-web -f
-  Backups:     set PICADE_PIBACKUP_URL in /etc/default/pi-marquee to back up before each update
-
-EOF
-elif [ "$UNICORN" = 1 ]; then
+if [ "$UNICORN" = 1 ]; then
 cat <<EOF
 
   Unicorn HAT HD is installed.
