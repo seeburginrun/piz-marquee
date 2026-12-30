@@ -253,6 +253,27 @@ it, so make the Home Assistant token on a user who isn't an administrator.
 
 [SECURITY.md](SECURITY.md) explains how to report a vulnerability.
 
+## Roadmap
+
+Next:
+
+- [ ] **Back up and restore** a Pi's playlists, settings and sources as one file, from
+  **Maintenance**. A dead SD card then costs you a reinstall and an upload. The file would hold your
+  API keys, so the page would warn you to keep it private.
+- [ ] **Calendars without Home Assistant:** the next events from any iCal (`.ics`) address.
+- [ ] **Air quality and pollen pages** from Open-Meteo, which needs no API key. Its pollen forecast
+  covers Europe only.
+
+Later:
+
+- [ ] A pixel editor for the Unicorn HD: draw a 16 × 16 picture in the browser and put it in a playlist
+- [ ] One message to every Pi: type it on one admin page and it shows on all your displays
+- [ ] Jellyfin now playing, next to the Plex page
+- [ ] Your own icons on the Scroll Bot, drawn in the browser
+
+Nothing here has a date. To suggest something, open an
+[issue](https://github.com/seeburginrun/piz-marquee/issues).
+
 ## Licence
 
 piz-marquee is free software under the [GNU Affero General Public License 3.0](LICENSE) or any
