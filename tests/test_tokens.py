@@ -62,3 +62,24 @@ def test_cross_site_refused(tmp_path):
     assert evil.status_code == 403
     same = c.post("/api/play", json={"name": "nope"}, headers={**login, "Origin": "http://localhost"}, environ_base=env)
     assert same.status_code == 400  # past the check
+
+
+def test_pause_after_wrong_passwords(tmp_path, monkeypatch):
+    c = server(tmp_path)
+    import server as s
+    env = {"REMOTE_ADDR": "192.168.1.10"}
+
+    def status(password, env=env):
+        login = {"Authorization": "Basic " + base64.b64encode(f"admin:{password}".encode()).decode()}
+        return c.get("/admin", headers=login, environ_base=env).status_code
+
+    assert [status("old") for _ in range(15)] == [401] * 15     # one stale password isn't guessing
+    assert [status(f"guess{i}") for i in range(9)] == [401] * 9
+    assert status("pw") == 429                                  # even the right one waits
+    assert c.get("/admin", environ_base=env).status_code == 401
+    assert c.get("/api/status", headers=bearer("tok-status"), environ_base=env).status_code == 200  # tokens carry on
+    assert c.get("/board", environ_base={"REMOTE_ADDR": "127.0.0.1"}).status_code == 200            # so does the kiosk
+    assert status("pw", {"REMOTE_ADDR": "192.168.1.11"}) == 200  # nobody else is locked out
+    now = s.time.monotonic()
+    monkeypatch.setattr(s.time, "monotonic", lambda: now + 61)
+    assert status("pw") == 200
