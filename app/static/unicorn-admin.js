@@ -259,7 +259,7 @@
   // ── loading ──
   function loadConfig() { return api('GET', '/api/config').then(c => { state.cfg = c; Shared.displays(c.displays); $('#pwwarn').hidden = c.password_set; fillSettings(c.settings); renderFiles(); return c; }); }
   function loadBoard() { return api('GET', '/api/board').then(b => { state.board = b; renderPlaylist(); renderNow(); }).catch(() => { $('#nowWhat').textContent = 'Cannot reach the Pi'; }); }
-  function loadStatus() { return api('GET', '/api/status').then(s => { state.status = s; renderStatus(s); }).catch(() => {}); }
+  function loadStatus() { return api('GET', '/api/status').then(s => { state.status = s; Shared.undone(s.undone); renderStatus(s); }).catch(() => {}); }
   loadConfig().then(c => { const f = `playlists/${c.active}.yaml`; if (c.files.includes(f)) openFile(f); });
   loadBoard(); loadStatus();
   setInterval(loadBoard, 2000);

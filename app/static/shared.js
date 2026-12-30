@@ -12,7 +12,14 @@ window.Shared = (function () {
       .then(r => { say(`Put back ${r.restored.length} files. Reloading…`, true); setTimeout(() => location.reload(), 1500); })
       .catch(err => { say(err.message, false); btn.disabled = false; });
   });
+  const undoneEl = document.createElement('div');
+  undoneEl.className = 'banner'; undoneEl.setAttribute('role', 'status'); undoneEl.hidden = true; $('#pwwarn').after(undoneEl);
   return {
+    // the display stopped after a change, so the web service went back to the last working settings
+    undone(u) {
+      const text = u ? `The display stopped after a change, so the last working settings are back (${new Date(u.at * 1000).toLocaleString()}). Your change is on the Pi as ${u.files.map(f => f + '.bak').join(', ')}.` : '';
+      undoneEl.hidden = !u; if (undoneEl.textContent !== text) undoneEl.textContent = text;
+    },
     displays(names) { $('#everyRow').hidden = !names || !names.length; $('#everyNames').textContent = (names || []).join(', '); },
     everywhere() { return !$('#everyRow').hidden && $('#everywhere').checked; },
     missed(r) { const bad = (r.others || []).filter(o => !o.ok); return bad.length ? `. Not on ${bad.map(o => `${o.name} (${o.error})`).join(', ')}` : ''; },

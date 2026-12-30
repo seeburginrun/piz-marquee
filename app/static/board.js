@@ -20,6 +20,7 @@
   var holdTimer = null;
   var animating = false;
   var shownMsg = null;
+  var shown = '';           // id of the settings on screen; '' until a page has been shown
 
   function idlePage() {
     var host = (data && data.host) ? data.host : location.host;
@@ -96,7 +97,7 @@
   function next() {
     clearTimeout(holdTimer);
     if (!board || !data) return;
-    var page;
+    var page, config = data.config || '';
     if (messageActive()) {
       shownMsg = data.message.id;
       page = { lines: data.message.lines, hold: 10 };
@@ -110,6 +111,7 @@
     board._cancelAll();
     board._displayQuote(board._layoutQuote(page.lines), function () {
       animating = false;
+      shown = config;
       holdTimer = setTimeout(next, Math.max(1, page.hold) * 1000);
     });
   }
@@ -128,9 +130,10 @@
   }
 
   function poll() {
-    fetch('/api/board', { cache: 'no-store', credentials: 'same-origin' })
+    // The kiosk says what it's showing, so the web service can undo a change that stops it
+    fetch('/api/board' + (preview ? '' : '?shown=' + encodeURIComponent(shown)), { cache: 'no-store', credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { offline.classList.remove('show'); apply(d); })
+      .then(function (d) { offline.classList.remove('show'); try { apply(d); } catch (e) { shown = ''; throw e; } })
       .catch(function () { offline.classList.add('show'); })
       .then(function () { setTimeout(poll, POLL_MS); });
   }
@@ -146,6 +149,8 @@
 
   // Tap the screen to skip to the next page.
   document.addEventListener('click', function () { if (!animating) next(); });
+
+  window.addEventListener('error', function () { shown = ''; });
 
   poll();
 })();
