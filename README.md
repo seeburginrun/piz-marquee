@@ -238,7 +238,7 @@ guide as its README, the other guides in `docs/`, and the device's simulator.
 
 | What | Protected by |
 |---|---|
-| Admin page and its API | The `admin` password, sent with HTTP Basic authentication over plain HTTP |
+| Admin page and its API | The `admin` password, sent with HTTP Basic authentication over plain HTTP. After 10 different wrong passwords in a minute, that device has to wait a minute |
 | Calls from the Pi itself | Nothing: the kiosk browser on the Pi loads the board without a password |
 | Other apps | Machine tokens with scopes. The Pi keeps only a SHA-256 hash of each token |
 | Root actions | One root-owned helper, `pi-marquee-maint`, with a fixed list of actions. It's the only command the web service may run with `sudo` |

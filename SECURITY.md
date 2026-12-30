@@ -11,6 +11,8 @@ Run piz-marquee on your own home network only, and don't open it to the internet
 - The kiosk browser on the Pi itself loads the board without a password.
 - Anyone with the admin password can read `sources.yaml`, which holds your Home Assistant token and
   API keys.
+- Don't run a reverse proxy on the Pi itself in front of piz-marquee. Every visitor would look like a call
+  from the Pi, which needs no password for some actions.
 
 Please don't report these known limits as vulnerabilities.
 
