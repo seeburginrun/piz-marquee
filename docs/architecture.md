@@ -33,6 +33,12 @@ The drivers poll `/api/board` once a second from localhost (no auth needed there
 they're showing to `/api/now`. A broken data source never stops a display: its item is skipped and
 the error appears in the admin page.
 
+The drivers also send the id of the settings they're showing (`/api/board?shown=<id>`, empty while
+they start). `app/last_good.py` uses it. Once a change has been on the display for 60 seconds, the
+settings are copied to `.last-good-<device>.zip` in the config folder. If the display was working
+before the change and doesn't manage that within 3 minutes (5 after a restart), the copy goes back
+and the display service restarts.
+
 ## Configuration
 
 `/opt/pi-marquee/config/` (mode 700, owned by the service user):

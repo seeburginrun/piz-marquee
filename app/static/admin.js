@@ -121,6 +121,7 @@
       $('#pageCount').textContent = '(' + b.pages.length + ' · playlist "' + b.playlist + '")';
     }).catch(function () {});
     api('GET', '/api/status').then(function (s) {
+      Shared.undone(s.undone);
       $('#hostname').textContent = s.hostname; $('#hostip').textContent = s.ip;
       var ok = s.services['pi-marquee-kiosk'] === 'active';
       var h = $('#health'); h.className = 'pill ' + (ok ? 'ok' : 'bad'); h.textContent = ok ? 'kiosk running' : 'kiosk ' + s.services['pi-marquee-kiosk'];

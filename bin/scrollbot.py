@@ -94,6 +94,7 @@ class Feed:
     def __init__(self, interval=1.0):
         self.data = None
         self.ok = False
+        self.shown = None               # the id of the settings on the LEDs, set by the player
         self.lock = threading.Lock()
         self.interval = interval
         threading.Thread(target=self._loop, daemon=True).start()
@@ -101,7 +102,7 @@ class Feed:
     def _loop(self):
         while True:
             try:
-                with urllib.request.urlopen(API + "/api/board", timeout=5) as r:
+                with urllib.request.urlopen(f"{API}/api/board?shown={self.shown or ''}", timeout=5) as r:
                     d = json.load(r)
                 with self.lock:
                     self.data, self.ok = d, True
@@ -144,6 +145,7 @@ class Player:
         self.index = 0
         self.since_fun = 0
         self.asleep = False
+        self.rev = None                 # the id of the settings last applied
 
     # settings helpers
     def cfg(self):
@@ -151,8 +153,9 @@ class Player:
         return d, d.get("display") or {}, d.get("screen") or {}
 
     def apply_settings(self):
-        _, disp, scr = self.cfg()
+        d, disp, scr = self.cfg()
         self.out.configure(scr.get("brightness", 70) / 100, int(disp.get("rotate", 0)))
+        self.rev = d.get("config")
 
     def pending(self):
         """An on-demand animation or a message waiting to interrupt?"""
@@ -170,6 +173,7 @@ class Player:
         for step in steps:
             for grid, secs in visuals.step_frames(step, speed):
                 self.out.draw(grid)
+                self.feed.shown = self.rev
                 end = time.monotonic() + secs
                 while True:
                     left = end - time.monotonic()
@@ -227,6 +231,7 @@ class Player:
         while True:
             self.apply_settings()
             if self.sleep_check():
+                self.feed.shown = self.rev
                 self.handle_interrupts()                    # messages still wake it briefly
                 if self.asleep:
                     self.out.clear()

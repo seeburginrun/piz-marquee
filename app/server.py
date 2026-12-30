@@ -29,6 +29,7 @@ from werkzeug.security import check_password_hash
 import scroll_sources
 import sources
 import unicorn_sources
+from last_good import LastGood
 from textfmt import fit
 
 BASE = Path(__file__).resolve().parent
@@ -198,6 +199,9 @@ class Board:
         self.schedule_state = None
         self.now = {}                   # Scroll Bot: what the driver is showing
         self.play = None                # Scroll Bot / Unicorn: on-demand animation {"id", "name"}
+        self.config = None              # the id of the settings the pages were made with
+        self.last_good = LastGood(CONFIG, DEVICE)
+        self.undone = None              # {"at", "files"} after going back to the last working settings
 
     def resolve(self, playlist_data=None, settings=None):
         settings = settings or load_settings()
@@ -306,14 +310,39 @@ class Board:
 
     def loop(self):
         while True:
-            try:
-                self.refresh()
-                self.apply_schedule()
-            except Exception:
-                log.exception("refresh failed")
-            interval = load_settings().get("refresh_seconds", 15)
-            self.wake.wait(timeout=max(5, int(interval)))
+            self.wake.wait(timeout=self.tick())
             self.wake.clear()
+
+    def tick(self):
+        """Refresh once. Returns the seconds to wait before the next time."""
+        rev, ok, interval = None, False, 15
+        try:
+            rev = LastGood.rev(self.last_good.files())
+            self.refresh()
+            self.config = rev
+            self.apply_schedule()
+            interval = max(5, int(load_settings().get("refresh_seconds", 15)))
+            ok = True
+        except Exception:
+            log.exception("refresh failed")
+        try:
+            self.check_display(rev, ok)
+        except Exception:
+            log.exception("couldn't check the display")
+        return min(interval, 15) if self.last_good.trial else interval
+
+    def check_display(self, rev, ok):
+        result = self.last_good.check(rev, ok, time.monotonic())
+        if result == "saved":
+            self.undone = None
+        elif result == "undo":
+            files = self.last_good.restore()
+            self.undone = {"at": time.time(), "files": files}
+            log.warning("the display stopped after a change: went back to the last working %s", ", ".join(files))
+            self.cache.clear()
+            self.schedule_state = None
+            _run(["sudo", "-n", MAINT, "restart-kiosk"], timeout=60)
+            self.wake.set()
 
     def apply_schedule(self):
         if DEVICE in ("scroll", "unicorn"):
@@ -503,8 +532,11 @@ def logo():
 @app.get("/api/board")
 @need_auth(local_ok=True)
 def api_board():
+    if is_local() and "shown" in request.args:      # the display itself, not an admin's preview
+        BOARD.last_good.report(request.args["shown"][:40], time.monotonic())
     with BOARD.lock:
         body = BOARD.payload()
+    body["config"] = BOARD.config
     body["host"] = _ip()
     return jsonify(body)
 
@@ -921,6 +953,7 @@ def system_status():
         "app_version": VERSION,
         "last_resolve": BOARD.last_resolve,
         "sources": BOARD.status,
+        "undone": BOARD.undone,
     }
 
 

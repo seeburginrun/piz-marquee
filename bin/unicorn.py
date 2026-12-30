@@ -113,6 +113,7 @@ class Player:
         self.msg_next = 0.0
         self.asleep = False
         self.dim = 1.0
+        self.rev = None                 # the id of the settings last applied
 
     def cfg(self):
         d = self.feed.get() or {}
@@ -121,10 +122,12 @@ class Player:
     def show(self, frame):
         self.out.draw(frame)
         self.leds.write(frame)
+        self.feed.shown = self.rev
 
     def apply_settings(self):
-        _, disp, scr = self.cfg()
+        d, disp, scr = self.cfg()
         self.out.configure(scr.get("brightness", 50) / 100 * self.dim, int(disp.get("rotate", 0)))
+        self.rev = d.get("config")
 
     def pending(self):
         d = self.feed.get() or {}
@@ -201,6 +204,7 @@ class Player:
         while True:
             self.apply_settings()
             if self.sleep_check():
+                self.feed.shown = self.rev
                 self.handle_interrupts()
                 time.sleep(1)
                 continue

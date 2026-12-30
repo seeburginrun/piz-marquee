@@ -353,7 +353,7 @@
       if (!P_.gen) { playItem(0); step(); }
     }).catch(() => { $('#follow').textContent = 'Cannot reach the bot'; });
   }
-  function loadStatus() { return api('GET', '/api/status').then(s => { state.status = s; renderStatus(s); }).catch(() => {}); }
+  function loadStatus() { return api('GET', '/api/status').then(s => { state.status = s; Shared.undone(s.undone); renderStatus(s); }).catch(() => {}); }
 
   loadConfig().then(c => { const f = `playlists/${c.active}.yaml`; if (c.files.includes(f)) openFile(f); });
   loadBoard(); loadStatus();

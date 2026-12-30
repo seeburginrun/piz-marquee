@@ -200,6 +200,14 @@ pixel editor: draw a picture, show it, or add it to the playlist.
 Pages with nothing to show are skipped, so the board stays quiet when every container is up or no
 birthday is near.
 
+## If a change stops the display
+
+piz-marquee keeps a copy of the last settings, sources, playlists and drawings the display worked
+with. When you change one and the display stops for about three minutes, it puts that copy back and
+restarts the display. The admin page tells you, and your change stays beside each file as `.bak`.
+It covers changes you make over SSH too. A bad value the display can live with, such as a wrong
+colour, stays as you set it.
+
 ## Back up a Pi
 
 1. Go to **Maintenance** and click **Download backup**. You get a zip of the playlists, settings,
@@ -287,7 +295,7 @@ it, so make the Home Assistant token on a user who isn't an administrator.
 
 ## Roadmap
 
-Version 2.1.0 finished the list, so nothing is waiting. To suggest
+Version 2.2.0 added the return to the last working settings. Nothing else is waiting. To suggest
 something, open an [issue](https://github.com/seeburginrun/piz-marquee/issues).
 
 ## Licence
