@@ -169,6 +169,15 @@ def v_temp(value, secs=3):
     yield f, secs
 
 
+def v_drawing(rows, secs=5):
+    """A drawing from the admin page: 16 rows of 16 colours, six hex digits each."""
+    f = blank()
+    for y, row in enumerate(rows[:N]):
+        for x in range(min(N, len(row) // 6)):
+            f[y][x] = tuple(int(row[x * 6 + i:x * 6 + i + 2], 16) / 255 for i in (0, 2, 4))
+    yield f, secs
+
+
 def v_dots(items, secs=4):
     """One square per container: dim green when running, flashing red when stopped."""
     n = len(items)
@@ -425,6 +434,8 @@ def step_frames(step, scroll_speed=20):
         return v_temp(step.get("value", 0), secs)
     if v == "dots":
         return v_dots(step.get("items") or [], secs)
+    if v == "drawing":
+        return v_drawing(step.get("rows") or [], secs)
     if v == "bin":
         return v_bin(step.get("color", "grey"), secs)
     if v == "number":

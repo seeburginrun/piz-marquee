@@ -5,11 +5,13 @@ A source returns [] when it has nothing worth showing; the page is skipped.
 """
 import datetime as dt
 import json
+import re
 import ssl
 import time
 import urllib.parse
 import urllib.request
 
+import ical
 from textfmt import human_bytes, human_duration, paginate, wrap
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -44,8 +46,9 @@ class _NoPostRedirect(urllib.request.HTTPRedirectHandler):
 class Context:
     """Shared state for one resolve pass: config, board size, HTTP cache."""
 
-    def __init__(self, sources_cfg, cols, rows, cache, now=None):
+    def __init__(self, sources_cfg, cols, rows, cache, now=None, drawings=None):
         self.cfg = sources_cfg or {}
+        self.drawings = drawings or {}
         self.cols = cols
         self.rows = rows
         self.cache = cache          # dict shared across passes: key -> (expires, value)
@@ -499,13 +502,138 @@ def src_plex(entry, ctx):
 
 
 
+# ── Jellyfin ─────────────────────────────────────────────
+
+def jellyfin_playing(ctx):
+    """[(who, title)] for everything playing now; a series shows its own name."""
+    sec = ctx.section("jellyfin")
+    url, key = sec.get("url"), sec.get("api_key")
+    if not url or not key:
+        raise SourceError("jellyfin: set url and api_key in sources.yaml")
+    res = ctx.http(url.rstrip("/") + "/Sessions?activeWithinSeconds=120", ttl=int(sec.get("refresh_seconds", 30)),
+                   headers={"Authorization": f'MediaBrowser Token="{key}"'}, verify=sec.get("verify_ssl", True))
+    if not isinstance(res, list):
+        raise SourceError("jellyfin: unexpected reply")
+    return [(s.get("UserName") or "?", s["NowPlayingItem"].get("SeriesName") or s["NowPlayingItem"].get("Name") or "?")
+            for s in res if s.get("NowPlayingItem")]
+
+
+def src_jellyfin(entry, ctx):
+    playing = jellyfin_playing(ctx)
+    if not playing:
+        return [] if entry.get("skip_if_idle", True) else [["^JELLYFIN", "", "^NOTHING PLAYING"]]
+    rows = [f"{who}|{title}" if entry.get("show_user", True) else title for who, title in playing]
+    return paginate("^NOW ON JELLYFIN" if ctx.cols >= 15 else "^JELLYFIN", rows, ctx.rows)
+
+
+# ── air quality and pollen (Open-Meteo, no key) ──────────
+
+#: the European air quality index: up to and including this number, its name
+AIR_BANDS = ((20, "GOOD"), (40, "FAIR"), (60, "MODERATE"), (80, "POOR"), (100, "VERY POOR"), (float("inf"), "EXTREMELY POOR"))
+LEVELS = ("NONE", "LOW", "MODERATE", "HIGH", "VERY HIGH")
+_GRASS, _TREE = (1, 30, 50, 150), (1, 40, 81, 201)      # grains per cubic metre where each level starts
+POLLEN = {"grass": _GRASS, "birch": _TREE, "alder": _TREE, "olive": _TREE, "mugwort": _GRASS, "ragweed": _GRASS}
+
+
+def _air_quality(ctx, entry, **q):
+    loc = {**ctx.section("weather"), **(entry.get("location") or {})}
+    if "lat" not in loc or "lon" not in loc:
+        raise SourceError("air quality: set lat and lon under weather in sources.yaml")
+    q = {"latitude": loc["lat"], "longitude": loc["lon"], "timezone": "auto", **q}
+    return ctx.http("https://air-quality-api.open-meteo.com/v1/air-quality?" + urllib.parse.urlencode(q), ttl=1800)
+
+
+def air_now(entry, ctx):
+    """(index, its name, PM2.5) now, or None when the page's ``over:`` says it isn't worth showing."""
+    cur = _air_quality(ctx, entry, current="european_aqi,pm2_5").get("current") or {}
+    aqi = cur.get("european_aqi")
+    if aqi is None or aqi <= float(entry.get("over", -1)):
+        return None
+    return round(aqi), next(name for top, name in AIR_BANDS if aqi <= top), cur.get("pm2_5")
+
+
+def src_air(entry, ctx):
+    air = air_now(entry, ctx)
+    if not air:
+        return []
+    aqi, name, pm = air
+    return [["^AIR QUALITY", "", "^" + name, "", f"INDEX|{aqi}"] + ([f"PM2.5|{round(pm)}"] if pm is not None else [])]
+
+
+def pollen_today(entry, ctx):
+    """[(plant, level name, level 1-4)] at today's peak, worst first. ``min:`` hides lower levels."""
+    hourly = _air_quality(ctx, entry, hourly=",".join(f"{p}_pollen" for p in POLLEN), forecast_days=1).get("hourly") or {}
+    least = str(entry.get("min", "low")).upper()
+    if least not in LEVELS[1:]:
+        raise SourceError("pollen: min must be low, moderate, high or very high")
+    out = []
+    for plant, starts in POLLEN.items():
+        peak = max((v for v in hourly.get(f"{plant}_pollen") or [] if v is not None), default=0)
+        level = sum(peak >= s for s in starts)
+        if level >= LEVELS.index(least):
+            out.append((plant.upper(), LEVELS[level], level))
+    return sorted(out, key=lambda p: -p[2])
+
+
+def src_pollen(entry, ctx):
+    rows = [f"{plant}|{name if len(plant) + len(name) < ctx.cols else name.replace('VERY HIGH', 'V HIGH')}"
+            for plant, name, _ in pollen_today(entry, ctx)]
+    return paginate("^POLLEN TODAY", rows, ctx.rows) if rows else []
+
+
+# ── drawings (made on the admin page of an LED device) ───
+
+def drawing_step(entry, ctx):
+    name = str(entry.get("name", ""))
+    if name not in ctx.drawings:
+        raise SourceError(f"drawing: no drawing called '{name}'")
+    step = {"v": "drawing", "rows": ctx.drawings[name], "secs": float(entry.get("secs", 5))}
+    if entry.get("text"):
+        step["text"] = _subst(entry["text"], ctx)
+    return step
+
+
+def ical_events(ctx, days):
+    """The same as calendar_events, from the iCal addresses in sources.yaml."""
+    sec = ctx.section("ical")
+    urls = sec.get("urls") or []
+    urls = [urls] if isinstance(urls, str) else urls
+    today = ctx.now.date()
+    start = dt.datetime.combine(today, dt.time()).astimezone()
+    end = dt.datetime.combine(today + dt.timedelta(days=days), dt.time()).astimezone()
+    out = []
+    for url in urls:
+        text = ctx.http(re.sub(r"^webcals?://", "https://", str(url)), ttl=max(5, int(sec.get("refresh_minutes", 30))) * 60,
+                        headers={"Accept": "text/calendar"})
+        try:
+            found = ical.between(str(text), start, end)
+        except ValueError as e:
+            raise SourceError(f"ical: {e}")
+        for begin, finish, all_day, summary in found:
+            first = max(0, (begin.date() - today).days)
+            last = (finish - dt.timedelta(microseconds=1)).date() if finish > begin else begin.date()
+            for day in range(first, min(days - 1, (last - today).days) + 1):       # a long event shows on each of its days
+                timed = not all_day and today + dt.timedelta(days=day) == begin.date()
+                out.append((day, begin.strftime("%H:%M") if timed else "", summary))
+    return out
+
+
 def calendar_events(entry, ctx):
-    """[(day offset, "HH:MM" or "", summary)] from Home Assistant calendars (``calendars:``,
-    entity ids), today onwards for ``days`` days (default 2: today and tomorrow), in order."""
+    """[(day offset, "HH:MM" or "", summary)], today onwards for ``days`` days (default 2: today and
+    tomorrow), in order: Home Assistant's calendars (``calendars:``, entity ids) and every address
+    under ``ical`` in sources.yaml (``ical: false`` on a page leaves those out)."""
+    use_ical = bool(ctx.section("ical").get("urls")) and entry.get("ical", True)
+    if use_ical:
+        found = ical_events(ctx, max(1, min(14, int(entry.get("days", 2)))))
+        return sorted(found + (_ha_events(entry, ctx) if entry.get("calendars") else []))
+    return _ha_events(entry, ctx)
+
+
+def _ha_events(entry, ctx):
     sec = ctx.section("homeassistant")
     url, token = sec.get("url"), sec.get("token")
     if not url or not token:
-        raise SourceError("calendar: set homeassistant url and token in sources.yaml")
+        raise SourceError("calendar: set ical urls, or homeassistant url and token, in sources.yaml")
     cals = entry.get("calendars") or []
     if isinstance(cals, str):
         cals = [cals]
@@ -600,6 +728,9 @@ SOURCES = {
     "plex": src_plex,
     "labman": src_labman,
     "calendar": src_calendar,
+    "jellyfin": src_jellyfin,
+    "air": src_air,
+    "pollen": src_pollen,
 }
 
 

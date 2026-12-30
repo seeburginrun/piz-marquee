@@ -218,18 +218,45 @@ def u_calendar(entry, ctx):
     return _scroll(text.upper(), entry.get("color", "cyan"))
 
 
+def u_jellyfin(entry, ctx):
+    titles = list(dict.fromkeys(title for _, title in sources.jellyfin_playing(ctx)))
+    return [{"v": "eq", "secs": 4}] + _scroll(" + ".join(titles), "blue") if titles else []
+
+
+def u_air(entry, ctx):
+    air = sources.air_now(entry, ctx)
+    if not air:
+        return []
+    col = "green" if air[0] <= 40 else "yellow" if air[0] <= 60 else "orange" if air[0] <= 80 else "red"
+    return [{"v": "number", "text": str(air[0]), "color": col, "secs": 3}] + _scroll(f"AIR {air[1]}", col)
+
+
+def u_pollen(entry, ctx):
+    found = sources.pollen_today(entry, ctx)
+    if not found:
+        return []
+    col = ("white", "green", "yellow", "orange", "red")[found[0][2]]
+    return _scroll("POLLEN: " + ", ".join(f"{plant} {name}" for plant, name, _ in found), col)
+
+
+def u_drawing(entry, ctx):
+    return [sources.drawing_step({k: v for k, v in entry.items() if k != "text"}, ctx)]
+
+
 UNICORN_SOURCES = {
     "clock": u_clock, "effect": u_effect, "text": u_text, "weather": u_weather,
     "docker": u_docker, "unraid": u_unraid, "plex": u_plex, "bins": u_bins, "countdown": u_countdown,
     "birthdays": u_birthdays, "weekday": u_weekday, "homeassistant": u_homeassistant,
-    "labman": u_labman, "calendar": u_calendar,
+    "labman": u_labman, "calendar": u_calendar, "jellyfin": u_jellyfin, "air": u_air, "pollen": u_pollen,
+    "drawing": u_drawing,
 }
 
 NAMES = {
     "clock": "Clock", "effect": "Effect", "text": "Text", "weather": "Weather",
     "docker": "Containers", "unraid": "Unraid", "plex": "Plex", "bins": "Bins", "countdown": "Countdown",
     "birthdays": "Birthdays", "weekday": "Today", "homeassistant": "Home Assistant",
-    "labman": "labman", "calendar": "Calendar",
+    "labman": "labman", "calendar": "Calendar", "jellyfin": "Jellyfin", "air": "Air quality", "pollen": "Pollen",
+    "drawing": "Drawing",
 }
 
 

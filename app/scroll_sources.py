@@ -279,12 +279,37 @@ def s_calendar(entry, ctx):
     return _anim(entry.get("anim", "smile")) + _scroll(" - ".join(parts).upper())
 
 
+def s_jellyfin(entry, ctx):
+    titles = list(dict.fromkeys(title for _, title in sources.jellyfin_playing(ctx)))
+    return [{"v": "eq", "secs": 3}] + _scroll(" · ".join(titles)) if titles else []
+
+
+def s_air(entry, ctx):
+    air = sources.air_now(entry, ctx)
+    if not air:
+        return []
+    return _anim("smile" if air[0] <= 40 else "frown") + _scroll(f"AIR {air[1]} {air[0]}")
+
+
+def s_pollen(entry, ctx):
+    found = sources.pollen_today(entry, ctx)
+    return _scroll("POLLEN: " + ", ".join(f"{plant} {name}" for plant, name, _ in found)) if found else []
+
+
+def s_drawing(entry, ctx):
+    """Your own drawing on the whole mouth, or its left 7 columns as an icon with ``text``."""
+    step = sources.drawing_step(entry, ctx)
+    if "text" in step:
+        step["text"] = clean(step["text"])[:4]
+    return [step]
+
+
 SCROLL_SOURCES = {
     "clock": s_clock, "text": s_text, "big": s_big, "animation": s_animation,
     "weather": s_weather, "bins": s_bins, "countdown": s_countdown, "birthdays": s_birthdays,
     "weekday": s_weekday, "docker": s_docker, "unraid": s_unraid, "plex": s_plex,
     "homeassistant": s_homeassistant, "labman": s_labman,
-    "calendar": s_calendar,
+    "calendar": s_calendar, "jellyfin": s_jellyfin, "air": s_air, "pollen": s_pollen, "drawing": s_drawing,
 }
 
 NAMES = {
@@ -292,6 +317,7 @@ NAMES = {
     "bins": "Bins", "countdown": "Countdown", "birthdays": "Birthdays", "weekday": "Today",
     "docker": "Containers", "unraid": "Unraid", "plex": "Plex", "homeassistant": "Home Assistant",
     "labman": "labman", "calendar": "Calendar",
+    "jellyfin": "Jellyfin", "air": "Air quality", "pollen": "Pollen", "drawing": "Drawing",
 }
 
 

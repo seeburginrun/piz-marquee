@@ -52,6 +52,7 @@
         <button id="msgSend" class="primary">Show message</button>
         <button id="msgClear" class="ghost">Clear</button>
       </div>
+      <label class="check" id="everyRow" hidden><input type="checkbox" id="everywhere"> Also on <span id="everyNames"></span></label>
       <div class="chips" id="msgPresets"></div>
       <h2 class="mt">Sources</h2>
       <table class="tbl" id="srcTable"><tbody></tbody></table>
@@ -147,6 +148,12 @@
         <button data-act="shutdown" class="danger" data-confirm="Shut down the Pi? You will need to unplug and replug the power to start it again.">Shut down</button>
       </div>
       <pre id="actOut" class="out"></pre>
+      <form id="restoreForm">
+        <label for="restoreFile">Put a backup back</label>
+        <div class="row"><input type="file" id="restoreFile" accept=".zip,application/zip" required><button type="submit" class="ghost">Restore</button></div>
+        <p class="muted">Replaces the playlists, settings and sources that are in the zip. A backup holds your API keys, so keep it private.</p>
+        <div class="msg" id="restoreMsg" aria-live="polite"></div>
+      </form>
     </div>
     <div class="card">
       <div class="row spread">
@@ -163,6 +170,7 @@
 </main>
 <footer class="credit">Split-flap board · <a href="https://github.com/seeburginrun/piz-marquee">Based on piz-marquee by seeburginrun</a> (source code, AGPL-3.0)</footer>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/shared.js"></script>
 <script src="/static/admin.js"></script>
 </body>
 </html>

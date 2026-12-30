@@ -74,12 +74,12 @@
   function say(text) {
     text = (text || '').trim(); if (!text) { msg.focus(); return; }
     const minutes = +$('#mins').value || 10;
-    api('POST', '/api/message', { text, minutes }).then(() => log(`Saying "${text.toUpperCase()}" for ${minutes} min`))
+    api('POST', '/api/message', { text, minutes, everywhere: Shared.everywhere() }).then(r => log(`Saying "${text.toUpperCase()}" for ${minutes} min${Shared.missed(r)}`))
       .catch(e => log('Could not send the message: ' + e.message));
   }
   $('#sayBtn').addEventListener('click', () => say(msg.value));
   msg.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) say(msg.value); });  // skip Enter that confirms IME text
-  $('#hush').addEventListener('click', () => api('DELETE', '/api/message').then(() => log('Message stopped')));
+  $('#hush').addEventListener('click', () => api('DELETE', '/api/message' + (Shared.everywhere() ? '?everywhere=1' : '')).then(r => log('Message stopped' + Shared.missed(r))));
   ['Dinner is ready!', 'Bedtime', 'Shoes on', 'Welcome home'].forEach(p => {
     const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.toUpperCase();
     b.addEventListener('click', () => { msg.value = p; say(p); });
@@ -88,7 +88,7 @@
 
   // ── playlist and now ──
   const describe = s => s.v === 'scroll' ? `"${s.text}"` : s.v === 'effect' ? s.name : s.v === 'icon' ? s.name : s.v === 'temp' ? `${Math.round(s.value)}°`
-    : s.v === 'number' ? s.text : s.v === 'bin' ? `${s.color} bin` : s.v === 'dots' ? `${s.items.length} containers` : s.v;
+    : s.v === 'number' ? s.text : s.v === 'drawing' ? 'your drawing' : s.v === 'bin' ? `${s.color} bin` : s.v === 'dots' ? `${s.items.length} containers` : s.v;
   let lastSig = '';
   function renderPlaylist() {
     const ul = $('#playlist'), list = (state.board && state.board.items) || [];
@@ -209,9 +209,15 @@
     const sel = $('#plSel'); sel.replaceChildren();
     state.cfg.playlists.forEach(p => sel.add(new Option(p, p, false, p === state.cfg.active)));
   }
+  let opened = '';
+  document.addEventListener('playlist-changed', e => {          // the pixel editor added an item to it
+    if (current !== `playlists/${e.detail}.yaml`) return;
+    if ($('#editor').value.replace(/\r/g, '') === opened.replace(/\r/g, '')) openFile(current);
+    else edMsg('The drawing was added to this file on disk. Saving your edits here removes it, so open the file again first.', false);
+  });
   function openFile(name) {
     api('GET', '/api/config/' + name).then(r => {
-      current = name; $('#editor').value = r.text; $('#edName').textContent = name;
+      current = name; $('#editor').value = opened = r.text; $('#edName').textContent = name;
       const pl = name.startsWith('playlists/');
       $('#edPreview').hidden = !pl; $('#edActivate').hidden = !pl; $('#edDelete').hidden = !pl;
       edMsg('', true); $('#edSteps').replaceChildren(); renderFiles();
@@ -222,7 +228,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); $('#edSave').click(); }
   });
   $('#edSave').addEventListener('click', () => current && api('PUT', '/api/config/' + current, { text: $('#editor').value })
-    .then(() => { edMsg('Saved ' + current, true); loadConfig(); setTimeout(loadBoard, 1500); }).catch(e => edMsg(e.message, false)));
+    .then(() => { opened = $('#editor').value; edMsg('Saved ' + current, true); loadConfig(); setTimeout(loadBoard, 1500); }).catch(e => edMsg(e.message, false)));
   $('#edPreview').addEventListener('click', () => {
     edMsg('Checking…', true);
     api('POST', '/api/preview', { name: current, text: $('#editor').value }).then(r => {
@@ -251,7 +257,7 @@
   });
 
   // ── loading ──
-  function loadConfig() { return api('GET', '/api/config').then(c => { state.cfg = c; $('#pwwarn').hidden = c.password_set; fillSettings(c.settings); renderFiles(); return c; }); }
+  function loadConfig() { return api('GET', '/api/config').then(c => { state.cfg = c; Shared.displays(c.displays); $('#pwwarn').hidden = c.password_set; fillSettings(c.settings); renderFiles(); return c; }); }
   function loadBoard() { return api('GET', '/api/board').then(b => { state.board = b; renderPlaylist(); renderNow(); }).catch(() => { $('#nowWhat').textContent = 'Cannot reach the Pi'; }); }
   function loadStatus() { return api('GET', '/api/status').then(s => { state.status = s; renderStatus(s); }).catch(() => {}); }
   loadConfig().then(c => { const f = `playlists/${c.active}.yaml`; if (c.files.includes(f)) openFile(f); });

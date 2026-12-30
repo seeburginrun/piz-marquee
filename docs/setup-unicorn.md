@@ -63,6 +63,8 @@ After the reboot, the clock appears on the HAT within about 20 seconds.
 - **Say something**: a white flash, a burst of rainbow, then your message in rainbow letters.
 - **Playlist**: `mixed` (default), `status`, `ambient`.
 - **Settings**: brightness; rotation; text speed; screen-off times (it fades out).
+- **Draw your own**: a 16 × 16 pixel editor. Save a picture, show it for 10 seconds, or add it to the
+  playlist.
 - **Content** and **Maintenance**: the same as the split-flap board and Scroll Bot pages.
 
 ## 5. Playlists and page types
@@ -77,13 +79,17 @@ Every item can have `when: {days: [...], hours: "07:00-22:00"}` and `label:`.
 | `docker` | a square per container: dim green running, flashing red stopped, then the names | `only`, `ignore`, `quiet_when_ok`, `secs` |
 | `unraid` | beating heart while the array is started; a red cross and the reason if not | `secs` |
 | `plex` | colour equaliser and the title (skipped when idle) | |
+| `jellyfin` | the same, for Jellyfin | |
+| `air` | the air quality index, coloured from green to purple | `over` (stay silent up to this index) |
+| `pollen` | the worst pollen today, coloured by its level (Europe only) | `min`: low, moderate, high |
+| `drawing` | a picture you drew on the admin page | `name`, `secs` |
 | `bins` | each bin drawn in its own colour, then BINS TOMORROW | `within_days`; give bins a `colour:` in sources.yaml |
 | `countdown` | `9D` in the event's colour, then the name; rainbow on the day | `events`, `within_days` |
 | `birthdays` | days to go in pink; rainbow and HAPPY BIRTHDAY on the day | `within_days` |
 | `weekday` | today's or tomorrow's activities | `days`, `day`, `color` |
 | `homeassistant` | an HA template as text, coloured by another template | `lines` or `template`, `color` |
 | `labman` | a red alert for urgent problems, then the headline and the first problem; nothing otherwise | `only` (`critical` or `warning`), `quiet_when_ok` |
-| `calendar` | today's and tomorrow's events from Home Assistant calendars, scrolling in a colour | `calendars`, `days`, `color` |
+| `calendar` | today's and tomorrow's events from Home Assistant calendars and the `ical` addresses, scrolling in a colour | `calendars`, `days`, `color` |
 | `text` | your words | `text`, `color` (rainbow or a colour name) |
 
 Bin colours in `sources.yaml`:

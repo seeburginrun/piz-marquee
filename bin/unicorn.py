@@ -163,7 +163,9 @@ class Player:
             self.seen_play = play["id"]
             name = play["name"]
             self.feed.report({"kind": "anim", "name": name, "seq": play["id"]})
-            if name == "clock":
+            if play.get("steps"):                                 # a drawing from the admin page
+                self.run_steps(play["steps"], True)
+            elif name == "clock":
                 self.run_steps([{"v": "clock", "secs": 10}], False)
             else:
                 self.run_steps([{"v": "effect", "name": name, "secs": 15}], True)

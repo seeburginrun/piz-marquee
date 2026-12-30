@@ -69,7 +69,7 @@
   // ── config + settings ──
   function loadConfig() {
     return api('GET', '/api/config').then(function (c) {
-      cfg = c;
+      cfg = c; Shared.displays(c.displays);
       $('#pwwarn').hidden = c.password_set;
       var sel = $('#playlistSel'); sel.replaceChildren();
       c.playlists.forEach(function (p) {
@@ -146,10 +146,10 @@
   $('#msgSend').addEventListener('click', function () {
     var text = $('#msgText').value.trim(); if (!text) return;
     var body = text.indexOf('\n') >= 0 ? { lines: text.split('\n').map(function (l) { return /^[\^>@]/.test(l) || l.indexOf('|') >= 0 ? l : '^' + l; }) } : { text: text };
-    body.minutes = +$('#msgMins').value || 10;
-    api('POST', '/api/message', body).then(function () { toast('Message on the board'); });
+    body.minutes = +$('#msgMins').value || 10; body.everywhere = Shared.everywhere();
+    api('POST', '/api/message', body).then(function (r) { toast('Message on the board' + Shared.missed(r)); });
   });
-  $('#msgClear').addEventListener('click', function () { api('DELETE', '/api/message').then(function () { toast('Message cleared'); }); });
+  $('#msgClear').addEventListener('click', function () { api('DELETE', '/api/message' + (Shared.everywhere() ? '?everywhere=1' : '')).then(function (r) { toast('Message cleared' + Shared.missed(r)); }); });
   $('#reloadBoard').addEventListener('click', function () { action('reload-board'); $('#live').src = '/board?preview=1'; });
   $('#refreshData').addEventListener('click', function () { action('refresh-data'); setTimeout(loadBoard, 3000); });
 
