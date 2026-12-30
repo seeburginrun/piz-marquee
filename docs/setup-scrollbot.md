@@ -108,9 +108,13 @@ Items with nothing to say are skipped.
 | `docker` | frown and the stopped containers; silent when all are up | `only`, `ignore`, `quiet_when_ok` |
 | `unraid` | heartbeat while the array is started; frown and the reason if not | `detail`, `secs` |
 | `plex` | equaliser and what's playing; silent when idle | |
+| `jellyfin` | the same, for Jellyfin | |
+| `air` | the air quality index, and a frown when it's poor | `over` (stay silent up to this index) |
+| `pollen` | the worst pollen today and its level (Europe only) | `min`: low, moderate, high |
+| `drawing` | a picture you drew on the admin page | `name`, `secs`, `text` (up to 4 characters beside a 7-column icon) |
 | `homeassistant` | any HA template as scrolling text, with a mouth chosen by HA | `lines` or `template`, `mood` |
 | `labman` | a surprised face for urgent problems, then labman's headline and the first problem; silent otherwise | `only` (`critical` or `warning`), `quiet_when_ok` |
-| `calendar` | today's and tomorrow's events from Home Assistant calendars in one scrolling line | `calendars`, `days`, `anim` |
+| `calendar` | today's and tomorrow's events from Home Assistant calendars and the `ical` addresses in one scrolling line | `calendars`, `days`, `anim` |
 | `text` | your words | `text`, `anim` (play first), `talk` (waveform first) |
 | `big` | up to 4 characters, static (e.g. `ON`, `12°`) | `text`, `secs` |
 | `animation` | one animation | `name`: teeth, smile, frown, surprised, tongue, yawn, wave, equaliser, heartbeat, rain, plasma |
@@ -129,6 +133,8 @@ nothing, for example:
 - **Make it do something**: the buttons play an animation on the bot straight away.
 - **Say something**: the mouth flashes, gasps, talks, then scrolls the message. It repeats every few
   minutes (Settings: `message_repeat_minutes`) until the time you chose is up. **Stop** clears it.
+- **Draw your own**: draw a picture on the 17 × 7 grid with bright and dim lights. Save it, show it for
+  10 seconds, or add it to the playlist.
 - The model of the bot on the admin page **follows the real bot**: it shows what the mouth is
   showing right now. Clicking a playlist item, Preview or the arrows plays it on the model only,
   for 30 seconds, then it goes back to following.

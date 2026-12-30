@@ -25,6 +25,18 @@ tautulli:                      # for the Plex "now playing" page
   api_key: ""                  # Tautulli > Settings > Web Interface > API key
   refresh_seconds: 30
 
+jellyfin:                      # for the Jellyfin "now playing" page
+  url: http://tower.local:8096
+  api_key: ""                  # Jellyfin > Dashboard > API Keys
+  refresh_seconds: 30
+
+ical:                          # for the calendar page, without Home Assistant
+  urls: []                     # e.g. ["https://calendar.example.com/family.ics"]. Treat a private address like a password
+  refresh_minutes: 30
+
+displays: []                   # your other piz-marquee Pis, so one message can go to them all:
+#  - {name: KITCHEN, url: "http://splitflap.local:8080", token: ""}   # on that Pi: sudo pi-marquee-token add others message
+
 labman:                        # optional: the "labman" page, for a labman homelab monitor. Leave it out if you have none
   url: http://192.168.1.10:8720
   token: ""                    # labman's read-only summary token

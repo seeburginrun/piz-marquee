@@ -98,6 +98,7 @@
           <button class="primary" id="sayBtn">Say it</button>
           <button id="hush">Stop</button>
         </div>
+        <label class="check" id="everyRow" hidden><input type="checkbox" id="everywhere"> Also on <span id="everyNames"></span></label>
         <div class="chips" id="presets"></div>
         <div class="hint" id="sayHint">The mouth flashes, gasps, talks, then scrolls the message, and repeats it every few minutes until the time is up.</div>
       </div>
@@ -175,6 +176,12 @@
           <button class="danger" data-act="reboot" data-confirm="1">Reboot</button>
           <button class="danger" data-act="shutdown" data-confirm="1">Shut down</button>
         </div>
+        <form class="say" id="restoreForm">
+        <label for="restoreFile">Put a backup back</label>
+        <div class="say-row"><input type="file" id="restoreFile" accept=".zip,application/zip" required><button type="submit">Restore</button></div>
+        <p class="note">Replaces the playlists, settings and sources that are in the zip. A backup holds your API keys, so keep it private.</p>
+        <div class="msgline" id="restoreMsg" aria-live="polite"></div>
+      </form>
         <div class="log" id="log" aria-live="polite">Ready.</div>
         <div class="say-row">
           <select id="logUnit" aria-label="Log to show"><option value="kiosk">Mouth log</option><option value="web">Web service log</option><option value="update">OS update log</option></select>
@@ -183,6 +190,22 @@
       </section>
     </div>
   </div>
+
+  <section class="card" aria-labelledby="h-draw">
+    <h2 id="h-draw">Draw your own</h2>
+    <div class="draw">
+      <div class="draw-grid" id="drawGrid" role="application" tabindex="0" aria-label="Drawing, 17 by 7 lights. Arrow keys move, Space paints."></div>
+      <div class="stack stack-3">
+        <div class="say-row" role="group" aria-label="Colour" id="drawInks"></div>
+        <div class="say-row"><button type="button" id="drawClear">Clear</button><button type="button" id="drawUndo">Undo</button><span class="hint" id="drawAt" aria-live="polite"></span></div>
+        <div class="say-row"><select id="drawSel" aria-label="Saved drawings"></select><button type="button" id="drawOpen">Open</button><button type="button" class="danger" id="drawDelete">Delete</button></div>
+        <div class="say-row"><input id="drawName" maxlength="31" placeholder="rocket" aria-label="Name for this drawing" spellcheck="false"><button type="button" class="primary" id="drawSave">Save</button></div>
+        <div class="say-row"><button type="button" id="drawShow">Show it now</button><button type="button" id="drawAdd">Add to the playlist</button></div>
+        <div class="msgline" id="drawMsg" aria-live="polite"></div>
+        <p class="note">Show and add save the drawing first. In a playlist, <code>text:</code> turns the left 7 columns into an icon with up to 4 characters beside it.</p>
+      </div>
+    </div>
+  </section>
 
   <section class="card" aria-labelledby="h-c">
     <h2 id="h-c">Content</h2>
@@ -207,7 +230,7 @@
         <details class="help">
           <summary>Page types for the Scroll Bot</summary>
           <p>Every page can have <code>when: {days: [mon, fri], hours: "07:00-08:30"}</code> and <code>label: "Bedtime"</code> (the name shown here).</p>
-          <p><code>clock</code> (secs) · <code>weather</code> (show: now|tomorrow, graph, rain, rain_over, describe) · <code>bins</code> (within_days) · <code>countdown</code> (events, within_days, max) · <code>birthdays</code> (within_days) · <code>weekday</code> (days, day: today|tomorrow) · <code>docker</code> (only, ignore, quiet_when_ok) · <code>unraid</code> (detail) · <code>plex</code> · <code>homeassistant</code> (lines or template, mood) · <code>text</code> (text, anim, talk) · <code>big</code> (text, up to 4 characters) · <code>animation</code> (name: teeth, smile, frown, surprised, tongue, yawn, wave, equaliser, heartbeat, rain, plasma).</p>
+          <p><code>clock</code> (secs) · <code>weather</code> (show: now|tomorrow, graph, rain, rain_over, describe) · <code>bins</code> (within_days) · <code>countdown</code> (events, within_days, max) · <code>birthdays</code> (within_days) · <code>weekday</code> (days, day: today|tomorrow) · <code>docker</code> (only, ignore, quiet_when_ok) · <code>unraid</code> (detail) · <code>plex</code> · <code>drawing</code> (name, secs, text) · <code>jellyfin</code> · <code>air</code> (over) · <code>pollen</code> (min: low, moderate, high) · <code>calendar</code> (days) · <code>homeassistant</code> (lines or template, mood) · <code>text</code> (text, anim, talk) · <code>big</code> (text, up to 4 characters) · <code>animation</code> (name: teeth, smile, frown, surprised, tongue, yawn, wave, equaliser, heartbeat, rain, plasma).</p>
           <p>Text tokens: <code>{time} {weekday} {wd} {day} {month} {mon} {year}</code>. Connection details live in <code>sources.yaml</code>.</p>
         </details>
       </div>
@@ -218,6 +241,8 @@
 </div>
 
 <script src="/static/scroll-visuals.js"></script>
+<script src="/static/shared.js"></script>
 <script src="/static/scroll-admin.js"></script>
+<script src="/static/draw.js"></script>
 </body>
 </html>

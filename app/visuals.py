@@ -157,6 +157,18 @@ def icon_with_text(icon, text):
     return g
 
 
+def drawing(rows, text=None):
+    """A drawing from the admin page: the whole panel, or its left 7 columns beside short text."""
+    g = blank()
+    for y, row in enumerate(rows[:H]):
+        for x, c in enumerate(str(row)[:7 if text else W]):
+            g[y][x] = {"#": 1.0, "+": 0.35}.get(c, 0.0)
+    if text:
+        t = small_text(text)
+        stamp(g, t, min(8 + max(0, (W - 8 - len(t[0])) // 2), max(8, W - len(t[0]))), 1)
+    return g
+
+
 # ── visuals: generators of (grid, seconds) ───────────────
 
 def v_clock(seconds=4):
@@ -361,6 +373,8 @@ def step_frames(step, scroll_speed=20):
         return v_graph(step.get("values") or [0], secs)
     if v == "icon":
         return v_static(icon_with_text(step.get("icon", "cloud"), str(step.get("text", ""))[:4]), secs)
+    if v == "drawing":
+        return v_static(drawing(step.get("rows") or [], str(step.get("text") or "")[:4]), secs)
     if v == "big":
         return v_static(sprite(small_text(str(step.get("text", ""))[:4])), secs)
     if v == "scroll":

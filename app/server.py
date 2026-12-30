@@ -15,7 +15,10 @@ import socket
 import subprocess
 import threading
 import time
+import urllib.error
+import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -108,7 +111,7 @@ def save_settings(s):
     write_text_atomic(CONFIG / "settings.yaml", header + yaml.safe_dump(s, sort_keys=False))
 
 
-SAFE_NAME = re.compile(r"^(settings\.yaml|sources\.yaml|playlists/[a-z0-9][a-z0-9_-]{0,40}\.yaml)$")
+SAFE_NAME = re.compile(r"^(settings\.yaml|sources\.yaml|drawings\.yaml|playlists/[a-z0-9][a-z0-9_-]{0,40}\.yaml)$")
 
 
 def config_path(name):
@@ -133,6 +136,22 @@ def page_types():
     return sources.SOURCES
 
 
+DRAWING_NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,30}$")
+#: what a drawing is on each LED device: how many rows, and what one row looks like
+DRAWING_ROWS = {"scroll": (7, re.compile(r"[#+.]{17}")), "unicorn": (16, re.compile(r"[0-9a-f]{96}"))}
+
+
+def drawing_ok(rows):
+    count, row = DRAWING_ROWS.get(DEVICE, (0, None))
+    return bool(count) and isinstance(rows, list) and len(rows) == count and all(
+        isinstance(r, str) and row.fullmatch(r) for r in rows)
+
+
+def load_drawings():
+    data = read_yaml(CONFIG / "drawings.yaml")
+    return data if isinstance(data, dict) else {}
+
+
 def validate(name, text):
     """Return (parsed, error_message)."""
     try:
@@ -149,8 +168,14 @@ def validate(name, text):
         for i, p in enumerate(pages, 1):
             if not isinstance(p, dict) or p.get("type") not in types:
                 return None, (f"page {i}: 'type' must be one of " + ", ".join(sorted(types)))
+    if name == "drawings.yaml":
+        for k, rows in data.items():
+            if not DRAWING_NAME.match(str(k)) or not drawing_ok(rows):
+                return None, f"drawing '{k}' isn't one made for this device"
     if name == "settings.yaml":
-        d = data.get("display", {})
+        d = data.get("display") or {}
+        if not isinstance(d, dict) or not isinstance(data.get("screen") or {}, dict):
+            return None, "display and screen must be mappings"
         for k in ("cols", "rows"):
             if k in d and not (isinstance(d[k], int) and 4 <= d[k] <= 40):
                 return None, f"display.{k} must be a whole number from 4 to 40"
@@ -180,7 +205,7 @@ class Board:
         cols, rows = disp["cols"], disp["rows"]
         if playlist_data is None:
             playlist_data = read_yaml(CONFIG / "playlists" / f"{settings['playlist']}.yaml")
-        ctx = sources.Context(read_yaml(CONFIG / "sources.yaml"), cols, rows, self.cache)
+        ctx = sources.Context(read_yaml(CONFIG / "sources.yaml"), cols, rows, self.cache, drawings=load_drawings())
         if DEVICE in ("scroll", "unicorn"):
             return self.resolve_scroll(playlist_data, ctx)
         out = []
@@ -224,7 +249,7 @@ class Board:
                 when = (entry.get("when") or {}).get("hours")
                 items.append({"n": n, "kind": kind, "steps": steps, "when": when,
                               "name": entry.get("label") or mod.NAMES.get(kind, kind)
-                              + (f": {entry.get('name', '')}" if kind in ("animation", "effect") else "")})
+                              + (f": {entry.get('name', '')}" if kind in ("animation", "effect", "drawing") else "")})
         return items
 
     def refresh(self):
@@ -484,10 +509,42 @@ def api_board():
     return jsonify(body)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a):
+        return None                     # a token goes to the address you typed and nowhere else
+
+
+def other_displays():
+    """The other Pis in sources.yaml: ``displays: [{name, url, token}]``."""
+    listed = read_yaml(CONFIG / "sources.yaml").get("displays") or []
+    return [d for d in listed if isinstance(d, dict) and d.get("url") and d.get("token")] if isinstance(listed, list) else []
+
+
+def tell_others(method, body=None):
+    """Send a message (or clear it) on every other display. [{name, ok, error}]"""
+    def tell(d):
+        name, req = str(d.get("name") or d["url"]), urllib.request.Request(
+            str(d["url"]).rstrip("/") + "/api/message", method=method, data=json.dumps(body).encode() if body else None,
+            headers={"Authorization": f"Bearer {d['token']}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.build_opener(_NoRedirect).open(req, timeout=5):
+                return {"name": name, "ok": True}
+        except urllib.error.HTTPError as e:
+            why = "its token isn't allowed to send messages" if e.code == 401 else f"HTTP {e.code}"
+        except (OSError, ValueError):
+            why = "no answer"
+        return {"name": name, "ok": False, "error": why}
+    others = other_displays()
+    with ThreadPoolExecutor(8) as pool:
+        return list(pool.map(tell, others)) if others else []
+
+
 @app.post("/api/message")
 @need_auth(scope="message")
 def api_message():
     body = request.get_json(force=True) or {}
+    # only the admin page sends on to the others, so two displays can't pass a message back and forth
+    others = tell_others("POST", {k: body[k] for k in ("text", "lines", "minutes") if k in body}) if body.get("everywhere") and admin() else []
     s = load_settings()["display"]
     minutes = max(1, min(24 * 60, int(body.get("minutes", 10))))
     if DEVICE in ("scroll", "unicorn"):
@@ -497,7 +554,7 @@ def api_message():
             BOARD.message = {"text": text, "steps": steps, "until": time.time() + minutes * 60,
                              "id": int(time.time() * 1000)}
         BOARD.wake.set()
-        return jsonify(ok=True, steps=steps)
+        return jsonify(ok=True, steps=steps, others=others)
     from textfmt import wrap
     if body.get("lines"):
         raw = [str(l) for l in body["lines"]]
@@ -507,7 +564,7 @@ def api_message():
     with BOARD.lock:
         BOARD.message = {"lines": lines, "until": time.time() + minutes * 60, "id": int(time.time() * 1000)}
     BOARD.wake.set()
-    return jsonify(ok=True, lines=lines)
+    return jsonify(ok=True, lines=lines, others=others)
 
 
 @app.delete("/api/message")
@@ -516,7 +573,7 @@ def api_message_clear():
     with BOARD.lock:
         BOARD.message = None
     BOARD.wake.set()
-    return jsonify(ok=True)
+    return jsonify(ok=True, others=tell_others("DELETE") if request.args.get("everywhere") and admin() else [])
 
 
 # ── Scroll Bot API ───────────────────────────────────────
@@ -537,6 +594,75 @@ def api_scroll_play():
     with BOARD.lock:
         BOARD.play = {"id": int(time.time() * 1000), "name": name}
     return jsonify(ok=True)
+
+
+# ── drawings: pixel pictures for the LED devices ─────────
+
+def drawing_name(name):
+    if DEVICE not in DRAWING_ROWS:
+        abort(404)
+    if not DRAWING_NAME.match(name):
+        abort(400, "a name is lower-case letters, numbers, - and _")
+    return name
+
+
+def save_drawings(data):
+    write_text_atomic(CONFIG / "drawings.yaml", "# Drawings made on the admin page\n" + yaml.safe_dump(data, width=200))
+    BOARD.wake.set()
+
+
+@app.get("/api/drawings")
+@need_auth()
+def api_drawings():
+    return jsonify(drawings=load_drawings())
+
+
+@app.put("/api/drawings/<name>")
+@need_auth()
+def api_drawing_save(name):
+    rows, data = (request.get_json(force=True) or {}).get("rows"), load_drawings()
+    drawing_name(name)
+    if not drawing_ok(rows):
+        return jsonify(ok=False, error="that isn't a drawing for this device"), 400
+    if name not in data and len(data) >= 100:
+        return jsonify(ok=False, error="100 drawings is the limit; delete one first"), 400
+    save_drawings({**data, name: rows})
+    return jsonify(ok=True)
+
+
+@app.delete("/api/drawings/<name>")
+@need_auth()
+def api_drawing_delete(name):
+    data = load_drawings()
+    data.pop(drawing_name(name), None)
+    save_drawings(data)
+    return jsonify(ok=True)
+
+
+@app.post("/api/drawings/<name>/<what>")
+@need_auth()
+def api_drawing_use(name, what):
+    """``show`` it now, or add it to the end of the active ``playlist``."""
+    rows = load_drawings().get(drawing_name(name))
+    if not rows or what not in ("show", "playlist"):
+        abort(404)
+    if what == "show":
+        with BOARD.lock:
+            BOARD.play = {"id": int(time.time() * 1000), "name": name, "steps": [{"v": "drawing", "rows": rows, "secs": 10}]}
+        return jsonify(ok=True)
+    active = load_settings()["playlist"]
+    file = f"playlists/{active}.yaml"
+    path = config_path(file)
+    text = path.read_text() if path.exists() else ""
+    m = re.search(r"^pages:[^\n]*\n(?:\s*(?:#[^\n]*)?\n)*(\s*)- ", text, re.M)       # keep the file's own indent
+    new = text.rstrip("\n") + f"\n{m.group(1) if m else '  '}- type: drawing\n{m.group(1) if m else '  '}  name: \"{name}\"\n"
+    before, _ = validate(file, text)
+    after, err = validate(file, new)
+    if err or not before or after["pages"][:-1] != before["pages"] or set(after) != set(before):
+        return jsonify(ok=False, error=f"couldn't add it to '{active}': add a page with type: drawing and name: {name} by hand"), 409
+    write_text_atomic(path, new)
+    BOARD.wake.set()
+    return jsonify(ok=True, playlist=active)
 
 
 @app.post("/api/scroll/now")
@@ -574,7 +700,7 @@ def api_config_list():
         files=["settings.yaml", "sources.yaml"] + [f"playlists/{p}.yaml" for p in list_playlists()],
         playlists=list_playlists(), active=s["playlist"], settings=s, themes=THEMES,
         source_types=sorted(page_types()), password_set=PASSWORD_FILE.exists(), speeds=list(SPEEDS),
-        device=DEVICE,
+        device=DEVICE, displays=[str(d.get("name") or d["url"]) for d in other_displays()],
     )
 
 
@@ -691,6 +817,40 @@ def api_backup():
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
     return send_file(buf, mimetype="application/zip", as_attachment=True,
                      download_name=f"pi-marquee-config-{stamp}.zip")
+
+
+@app.post("/api/backup")
+@need_auth()
+def api_restore():
+    """Put a backup back. Every file is checked first, so a bad one changes nothing. The files it
+    replaces stay beside it as .bak, and the password and machine tokens aren't touched."""
+    up = request.files.get("file")
+    if up is None or not zipfile.is_zipfile(up.stream):
+        return jsonify(ok=False, error="choose a backup zip made by this page"), 400
+    up.stream.seek(0)
+    files = {}
+    with zipfile.ZipFile(up.stream) as z:
+        for m in z.infolist():
+            if not SAFE_NAME.match(m.filename):
+                continue                # another project's file, or a folder
+            if m.file_size > 1_000_000 or len(files) >= 200:
+                return jsonify(ok=False, error="that zip is too big to be a backup"), 400
+            try:
+                text = z.read(m).decode("utf-8")
+            except UnicodeDecodeError:
+                return jsonify(ok=False, error=f"{m.filename} isn't text"), 400
+            err = validate(m.filename, text)[1]
+            if err:
+                return jsonify(ok=False, error=f"nothing changed. {m.filename}: {err}. Is it from another kind of display?"), 400
+            files[m.filename] = text
+    if not files:
+        return jsonify(ok=False, error="that zip has no piz-marquee files in it"), 400
+    for name, text in files.items():
+        write_text_atomic(CONFIG / name, text)
+    BOARD.cache.clear()
+    BOARD.schedule_state = None
+    BOARD.wake.set()
+    return jsonify(ok=True, restored=sorted(files))
 
 
 # ── maintenance ──────────────────────────────────────────

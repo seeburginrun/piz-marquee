@@ -42,6 +42,7 @@ the error appears in the admin page.
 | `settings.yaml` | Active playlist, display settings, screen brightness and off/on times. Rewritten by the admin page |
 | `sources.yaml` | Connection details and family data. **Same format on every device**; holds tokens |
 | `playlists/*.yaml` | `pages:` list of items with a `type`, options, and optional `when:` / `label:` |
+| `drawings.yaml` | Pictures from the pixel editor: rows of `#`, `+` and `.` on the Scroll Bot, rows of hex colours on the Unicorn |
 | `.admin_password` | Werkzeug password hash (`pi-marquee-passwd`) |
 | `.api_tokens` | Machine tokens: name, scopes and a SHA-256 of the token (`pi-marquee-token`) |
 
@@ -52,7 +53,7 @@ previous version.
 
 | Board (`sources.py`) | Scroll Bot (`scroll_sources.py`) | Unicorn (`unicorn_sources.py`) |
 |---|---|---|
-| text, clock, weather, homeassistant, birthdays, countdown, bins, weekday, unraid, docker, plex, labman, calendar | clock, text, big, animation, weather, bins, countdown, birthdays, weekday, docker, unraid, plex, homeassistant, labman, calendar | clock, effect, text, weather, docker, unraid, plex, bins, countdown, birthdays, weekday, homeassistant, labman, calendar |
+| text, clock, weather, homeassistant, birthdays, countdown, bins, weekday, unraid, docker, plex, jellyfin, air, pollen, labman, calendar | clock, text, big, animation, drawing, weather, bins, countdown, birthdays, weekday, docker, unraid, plex, jellyfin, air, pollen, homeassistant, labman, calendar | clock, effect, text, drawing, weather, docker, unraid, plex, jellyfin, air, pollen, bins, countdown, birthdays, weekday, homeassistant, labman, calendar |
 
 All modes share the data fetching (HTTP cache, Unraid GraphQL helpers, date parsing) in `sources.py`.
 
@@ -71,7 +72,7 @@ preview (`static/scroll-visuals.js` mirrors `visuals.py`; keep them in step).
 
 | Scroll Bot `v` | Unicorn `v` |
 |---|---|
-| `clock`, `anim` (teeth, smile, frown, surprised, tongue, yawn, wave, equaliser, heartbeat, rain, plasma), `wave`, `eq`, `heart`, `rain`, `graph`, `icon`, `big`, `scroll`, `flash`, `plasma`, `blank` | `clock`, `icon` (weather icon strip), `temp`, `dots` (containers), `bin`, `number`, `scroll`, `eq`, `heart`, `alert`, `flash`, `effect` |
+| `clock`, `anim` (teeth, smile, frown, surprised, tongue, yawn, wave, equaliser, heartbeat, rain, plasma), `wave`, `eq`, `heart`, `rain`, `graph`, `icon`, `big`, `scroll`, `flash`, `plasma`, `drawing`, `blank` | `clock`, `icon` (weather icon strip), `temp`, `dots` (containers), `bin`, `number`, `scroll`, `eq`, `heart`, `alert`, `flash`, `drawing`, `effect` |
 
 Example: a Scroll Bot bins item resolves to
 `[{"v":"icon","icon":"bin","text":"TUE","secs":3}, {"v":"scroll","text":"TOMORROW: GREY BIN + GREEN BIN"}]`.
@@ -92,13 +93,15 @@ SHA-256 of each token is kept, in `config/.api_tokens`.
 |---|---|
 | `GET /admin`, `GET /board` | Admin page for the mode; the board page (board mode) |
 | `GET /api/board` | Resolved content for the display |
-| `POST /api/message`, `DELETE /api/message` | Quick message `{text, minutes}` / clear it |
+| `POST /api/message`, `DELETE /api/message` | Quick message `{text, minutes}` / clear it. With the admin login, `everywhere: true` (or `?everywhere=1` to clear) also sends it to the `displays` in `sources.yaml` |
 | `POST /api/play` (alias `/api/scroll/play`) | On-demand animation or effect `{name}`; Unicorn also takes `clock` |
 | `POST /api/now` (alias `/api/scroll/now`) | Driver reports what it's showing |
 | `GET /api/config`, `GET/PUT/DELETE /api/config/<file>` | List, read, validate-and-save, delete (playlists only) config files |
 | `POST /api/preview` | Resolve unsaved playlist YAML and report source errors |
 | `PATCH /api/settings` | Change settings (playlist, display, screen); values are clamped |
-| `GET /api/backup` | Zip of all YAML config |
+| `GET /api/backup`, `POST /api/backup` | Zip of all YAML config / put one back (form field `file`). Every file is checked first, so a bad one changes nothing |
+| `GET /api/drawings`, `PUT/DELETE /api/drawings/<name>` | List, save `{rows}` and delete drawings (LED boards) |
+| `POST /api/drawings/<name>/show`, `POST /api/drawings/<name>/playlist` | Show a drawing for 10 seconds / add it to the end of the active playlist |
 | `GET /api/status` | Host, model, temperature, memory, disk, Wi-Fi, under-voltage, services, source health |
 | `POST /api/action` | `restart-kiosk` (restarts the display service), `restart-web`, `update-app`, `update-os`, `reboot`, `shutdown`, plus `reload-board`, `screen-on/off`, `refresh-data` |
 | `GET /api/logs?unit=web\|kiosk\|update` | Last 200 journal lines |

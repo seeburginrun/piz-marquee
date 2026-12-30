@@ -151,6 +151,9 @@ Open `http://splitflap.local:8080/admin` and log in as `admin`.
 | `labman` | `url` and `token` of a labman homelab monitor (optional; leave it out if you don't run labman) |
 | `unraid` | `url` of the Unraid web UI and an API key (Settings → Management Access → API Keys). Unraid 7.2+ has the API built in; older versions need the Unraid Connect plugin |
 | `tautulli` | `url` and API key, for the Plex now-playing page |
+| `jellyfin` | `url` and API key (Jellyfin → Dashboard → API Keys) |
+| `ical` | `urls`: iCal addresses for the calendar page, if you don't use Home Assistant |
+| `displays` | your other Pis, so one message can go to them all |
 | `family` | birthdays, countdowns and bin collection schedule |
 
 Then open a playlist, press **Preview** to see exactly what each page will show (and any source
@@ -196,8 +199,11 @@ pages:
 | `unraid` | `title`, `include_docker` |
 | `docker` | `mode: problems \| all \| running`, `only: [...]`, `ignore: [...]`, `quiet_when_ok`, `header` |
 | `plex` | `skip_if_idle`, `show_user` |
+| `jellyfin` | who's watching what on Jellyfin; `skip_if_idle`, `show_user` |
+| `air` | the European air quality index and PM2.5; `over` shows the page only above that index |
+| `pollen` | today's highest level of each pollen (Europe only); `min: low \| moderate \| high` |
 | `labman` | urgent problems: the count, then the titles over as many rows as they need; `only` (`critical`, the default, or `warning` to include warnings), `show` (titles, default 3), `quiet_when_ok` (default true) |
-| `calendar` | a page per day (TODAY, TOMORROW) from Home Assistant calendars, times on the right; `calendars` (entity ids, for example `calendar.family`), `days` (default 2), `title`, `times` |
+| `calendar` | a page per day (TODAY, TOMORROW) from Home Assistant calendars and the `ical` addresses, times on the right; `calendars` (entity ids, for example `calendar.family`), `days` (default 2), `title`, `times` |
 
 Home Assistant pages are rendered by HA's own template engine, so anything you can write in
 Developer Tools → Template works, for example:
@@ -227,7 +233,7 @@ and characters the drum can't show become spaces.
   night-time screen-off schedule.
 - **Maintenance** – CPU temperature, memory, SD usage, uptime, under-voltage check, screen state;
   restart kiosk or web service, git-pull update, OS update in the background, reboot, shut down,
-  logs for each service, and a config backup download.
+  logs for each service, and a config backup to download or put back.
 
 Tapping the screen skips to the next page.
 

@@ -190,7 +190,7 @@ class Player:
         if play and play.get("id") != self.seen_play:
             self.seen_play = play["id"]
             self.feed.report({"kind": "anim", "name": play["name"], "seq": play["id"]})
-            self.run_steps([{"v": "anim", "name": play["name"]}], interruptible=False)
+            self.run_steps(play.get("steps") or [{"v": "anim", "name": play["name"]}], interruptible=False)
         if msg and msg.get("until", 0) > time.time():
             repeat = 60 * ((d.get("display") or {}).get("message_repeat_minutes") or 3)
             if msg.get("id") != self.seen_msg or time.time() >= self.msg_next:

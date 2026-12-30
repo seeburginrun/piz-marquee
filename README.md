@@ -19,7 +19,7 @@ page is now its own project, [picadmin](https://github.com/seeburginrun/picadmin
 
 | Device | Hardware | What it shows | Install option |
 |---|---|---|---|
-| Split-flap board | Pi 4 and the official 7" Touch Display (or Touch Display 2) | A split-flap board, like a station departures board: clock, weather, bins, countdowns, birthdays, Home Assistant, Unraid, Docker and Plex | `--display=v1` (default) or `--display=td2` |
+| Split-flap board | Pi 4 and the official 7" Touch Display (or Touch Display 2) | A split-flap board, like a station departures board: clock, weather, bins, countdowns, birthdays, Home Assistant, Unraid, Docker, Plex and Jellyfin | `--display=v1` (default) or `--display=td2` |
 | Scroll Bot | Pimoroni Scroll Bot (Pi Zero W and Scroll pHAT HD, 17 × 7 white LEDs) | A robot's mouth that talks, smiles and frowns, with icons, graphs and scrolling text | `--display=scroll` |
 | Unicorn HD | Pi 3 and the Pimoroni Unicorn HAT HD (16 × 16 colour LEDs) | Status colours, a clock and lighting effects such as plasma, fire and candle | `--display=unicorn` |
 
@@ -171,9 +171,11 @@ Each device has its own guide, with the hardware, wiring and page types:
 - **Content** edits the playlists and `sources.yaml` in the browser, with a preview before you save.
 - **Settings** changes the theme, flip speed, brightness and the times the screen turns off and on.
 - **Maintenance** shows system stats and logs, and restarts, updates, reboots or shuts down the Pi.
+  It also downloads a backup and puts one back.
 
 The Scroll Bot and Unicorn HD pages show a live model of the LEDs, buttons that play an animation or
-effect straight away, and the same message, playlist and maintenance controls.
+effect straight away, and the same message, playlist and maintenance controls. **Draw your own** is a
+pixel editor: draw a picture, show it, or add it to the playlist.
 
 ![The Scroll Bot admin page](docs/admin-scrollbot.png)
 
@@ -185,15 +187,45 @@ effect straight away, and the same message, playlist and maintenance controls.
 
 | Section | What it needs | Pages that use it |
 |---|---|---|
-| `weather` | Latitude and longitude. [Open-Meteo](https://open-meteo.com/) needs no API key | Weather, rain graphs |
+| `weather` | Latitude and longitude. [Open-Meteo](https://open-meteo.com/) needs no API key | Weather, rain graphs, air quality, pollen (Europe only) |
 | `homeassistant` | Address and a long-lived access token | Home Assistant, calendar, who's home |
+| `ical` | One or more iCal (`.ics`) addresses | Calendar, without Home Assistant |
 | `unraid` | Address and an API key with a read-only role (Unraid 7.2 or later) | Unraid, Docker |
 | `tautulli` | Address and API key | Plex now playing |
+| `jellyfin` | Address and API key | Jellyfin now playing |
 | `labman` | Address and token of a labman homelab monitor. Leave it out if you don't run labman | labman |
 | `family` | Birthdays, countdowns and bin collection dates | Birthdays, countdowns, bins |
+| `displays` | The address and a message token of each other Pi | One message on every display |
 
 Pages with nothing to show are skipped, so the board stays quiet when every container is up or no
 birthday is near.
+
+## Back up a Pi
+
+1. Go to **Maintenance** and click **Download backup**. You get a zip of the playlists, settings,
+   sources and drawings.
+2. Keep it private. It holds your API keys and your Home Assistant token.
+3. After a dead SD card, install piz-marquee again, open **Maintenance**, choose the zip and click
+   **Restore**.
+
+The backup leaves out the admin password and the machine tokens, so set those again.
+
+## Send one message to every display
+
+On each other Pi, make a token that can only send messages:
+
+```bash
+sudo pi-marquee-token add others message
+```
+
+Add that Pi and its token to `displays` in `sources.yaml` on the Pi whose admin page you use:
+
+```yaml
+displays:
+  - {name: KITCHEN, url: "http://splitflap.local:8080", token: "the token it printed"}
+```
+
+The message box then has an **Also on** tick box. If a Pi doesn't answer, the page names it.
 
 ## Send messages from other apps
 
@@ -255,24 +287,8 @@ it, so make the Home Assistant token on a user who isn't an administrator.
 
 ## Roadmap
 
-Next:
-
-- [ ] **Back up and restore** a Pi's playlists, settings and sources as one file, from
-  **Maintenance**. A dead SD card then costs you a reinstall and an upload. The file would hold your
-  API keys, so the page would warn you to keep it private.
-- [ ] **Calendars without Home Assistant:** the next events from any iCal (`.ics`) address.
-- [ ] **Air quality and pollen pages** from Open-Meteo, which needs no API key. Its pollen forecast
-  covers Europe only.
-
-Later:
-
-- [ ] A pixel editor for the Unicorn HD: draw a 16 × 16 picture in the browser and put it in a playlist
-- [ ] One message to every Pi: type it on one admin page and it shows on all your displays
-- [ ] Jellyfin now playing, next to the Plex page
-- [ ] Your own icons on the Scroll Bot, drawn in the browser
-
-Nothing here has a date. To suggest something, open an
-[issue](https://github.com/seeburginrun/piz-marquee/issues).
+Version 2.1.0 finished the list, so nothing is waiting. To suggest
+something, open an [issue](https://github.com/seeburginrun/piz-marquee/issues).
 
 ## Licence
 
@@ -298,6 +314,7 @@ it your own name, so nobody mistakes it for this one.
   Unicorn HD effects.
 - Pimoroni makes the `scrollphathd` and `unicornhathd` libraries, under the MIT licence. The
   installer installs them with pip.
-- [Open-Meteo](https://open-meteo.com/) provides the weather forecasts, under CC BY 4.0.
+- [Open-Meteo](https://open-meteo.com/) provides the weather, air quality and pollen forecasts, under
+  CC BY 4.0. The air quality and pollen data come from the Copernicus Atmosphere Monitoring Service.
 
 The licence texts for the files in `app/static/vendor/` sit next to them.

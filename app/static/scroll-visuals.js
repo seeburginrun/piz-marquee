@@ -88,6 +88,15 @@
     storm: ['..##...', '.#..##.', '#.....#', '.##.##.', '...#...', '..#....', '...#...'],
     bin: ['..#..', '#####', '.#.#.', '.#.#.', '.#.#.', '.###.', '.#.#.'],
   };
+  function drawing(rows, text) {
+    const g = blank();
+    rows.slice(0, H).forEach((r, y) => [...r].slice(0, text ? 7 : W).forEach((c, x) => { g[y][x] = { '#': 1, '+': 0.35 }[c] || 0; }));
+    if (text) {
+      const t = small(text), w = t[0].length;
+      stamp(g, t, Math.min(8 + Math.max(0, Math.floor((W - 8 - w) / 2)), Math.max(8, W - w)), 1);
+    }
+    return g;
+  }
   function iconText(icon, text) {
     const g = blank(), ic = ICON[icon] || ICON.cloud, t = small(text);
     stamp(g, ic, 0, 0, 0.55);
@@ -236,6 +245,7 @@
       case 'rain': return vRain(s, +step.k || .6);
       case 'graph': return vGraph(step.values, s);
       case 'icon': return vStatic(iconText(step.icon, String(step.text || '').slice(0, 4)), s);
+      case 'drawing': return vStatic(drawing(step.rows || [], String(step.text || '').slice(0, 4)), s);
       case 'big': return vStatic(sprite(small(String(step.text || '').slice(0, 4))), s);
       case 'scroll': return vScroll(step.text || '', speed);
       case 'flash': return vFlash();
